@@ -20,3 +20,17 @@
 - **Refactor**: 1 行ずつ `create!` では、傷病名の全件が 10 分を超えた（止めた）。1,000 行ずつ `insert_all!` にして、傷病名 35,716 行（廃止 8,032）が 12.8 秒、
   修飾語 2,390 行が 3.5 秒（手元の development の DB）。id はローダーで振る（SQLite は RETURNING の並びを約束しない）。spec は緑のまま
 - 全件で確かめた例: 糖尿病性腎症（2503005）に、病名管理番号 20071578・傷病名コード 2503005・病名交換用コード MEF5・ICD-10 E142（icd10_1）・N083（icd10_2）の 5 つの組
+
+## R2（2026-11-29）2 段: lookup・expand・validate_code（`skoba/anlage#323`）
+
+- 値集合の URI は JP Core 1.2.0 の binding（`app/lib/terminology/value_sets.rb`。元の HTML で 7 つを確かめた）。どれも、同じ名前のコード体系のすべてのコード
+- **Red**: `bundle exec rspec spec/lib/terminology/operations_spec.rb` → 17 examples, 17 failures（`NameError: uninitialized constant Terminology::ValueSets`、
+  `NoMethodError: undefined method 'lookup' for module Terminology`）
+- **Green**: `spec/lib/terminology` 29 examples, 0 failures
+- 判断（自己承認。計画書 3.1 節の範囲）:
+  - ICD-10 は病名の属性。マスターに ICD-10 の名称は無いので、ICD-10 の体系での lookup と、ICD-10 の値集合の expand は not_supported
+  - validate_code は、名称を渡されて違えば正しくない（理由と正しい名称を返す）。廃止の病名は正しくない（移行先の名称を理由に書く）
+  - ICD-10 の組に `basis: "base_disease"`（修飾語の無い病名の分類。G3）
+  - 修飾語の前置・後置は、修飾語コードの範囲（仕様説明書: 0001〜7999 は接頭語、8000〜8999 は接尾語）
+- 全件（傷病名 35,716 行）での検索（手元の development、5 件ずつ）: 「とうにょう」50 ms、「糖尿病」24 ms、「こっせつ」46 ms、「心筋梗塞」40 ms、「ずつう」39 ms。
+  前方一致が先に来る（「ずつう」→ 頭痛、一次性運動時頭痛 …）
