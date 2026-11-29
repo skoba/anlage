@@ -79,25 +79,26 @@ config.time_zone = ENV.fetch("ANLAGE_TIME_ZONE", "Asia/Tokyo")
 - FHIR の出力: 実行時の記録の `effectiveDateTime` は書いた文字（0.15.0）。帳票から保存した記録は `…Z` から `+09:00` に変わる（推論。FHIR の spec は Asia/Tokyo でも通ったので、`Z` を固定する例は無い）
 - 画面の表示: 患者の画面の日付は変わらない（もう Asia/Tokyo）。AQL 照会とクエリビルダーの結果の表で、日時の文字が `+09:00` になる
 
-### 3.3 openehr 2.10.0 の比べ方との関係（実測。2026-11-29、skoba/anlage#311）
+### 3.3 openehr 2.10.0・openehr-rails 0.16.0 の比べ方との関係（実測。2026-11-29、skoba/anlage#311・#320）
 
-openehr 2.10.0・openehr-rails 0.15.0 で、ProblemList の記録 2 件の context の start_time を、文字で
-`2026-03-01T08:00:00+09:00`（日本の 3 月 1 日 8 時）と `2026-02-28T23:00:00Z`（同じ時点の UTC）として入れ、AQL で比べた
-（`Opt::RmCompositionCommitter` に String で渡す。scratch の spec。リポジトリには入れていない）。
+ProblemList の記録 2 件の context の start_time を、文字で `2026-03-01T08:00:00+09:00`（日本の 3 月 1 日 8 時、行「jst」）と
+`2026-02-28T23:00:00Z`（同じ時点の UTC、行「utc」）として入れ、AQL で比べた（`Opt::RmCompositionCommitter` に String で渡す。
+scratch の spec。リポジトリには入れていない。同じ形の spec は `spec/lib/aql_committed_date_time_spec.rb`）。
 
-| 条件 | 出た行 |
-|---|---|
-| `c/context/start_time >= '2026-03-01'` | 0 行 |
-| `c/context/start_time/value >= '2026-03-01'` | 0 行 |
-| `c/context/start_time = '2026-03-01'` | 0 行 |
-| `c/context/start_time >= '2026-03-01T00:00:00Z'` | 0 行 |
-| `c/context/start_time >= '2026-03-01T00:00:00+09:00'` | 2 行（どちらも、`SELECT` の `…/value` は `2026-02-28T23:00:00Z`） |
+| 条件 | openehr-rails 0.15.0（openehr 2.10.0） | openehr-rails 0.16.0（openehr 2.10.0） |
+|---|---|---|
+| `c/context/start_time >= '2026-03-01'` | 0 行 | jst（`2026-03-01T08:00:00+09:00`） |
+| `c/context/start_time/value >= '2026-03-01'` | 0 行 | jst |
+| `c/context/start_time = '2026-03-01'` | 0 行 | jst |
+| `c/context/start_time >= '2026-03-01T00:00:00Z'` | 0 行 | 0 行 |
+| `c/context/start_time >= '2026-03-01T00:00:00+09:00'` | 2 行（`SELECT` の `…/value` はどちらも `2026-02-28T23:00:00Z`） | 2 行（`SELECT` は書いた文字のまま） |
 
-- 書いた文字（`+09:00`）は、openehr-rails 0.15.0 の `extra` の列に残る（`lib/openehr_rails/rm/composition_committer.rb:64-69`）。
-  AQL が読むのは、時点の列（UTC）で、書いた文字ではない。だから、`+09:00` で書いた記録も、日付だけの条件では UTC の日付（2 月 28 日）で比べられる
-- つまり、**openehr-rails が AQL に書いた文字を渡すまで（#92）、`+09:00` で書いても、日付だけの条件の結果は変わらない**。
-  時刻帯の切り替えを #92 の版のあとにする順（R-20261129-1 の 2）は、この実測と合う
-- #92 の版に上げたあと、同じ 5 つの条件を測り直す（そのとき、`+09:00` の記録が `>= '2026-03-01'` に入る見込み。推論）
+- 0.15.0 では、書いた文字（`+09:00`）は `extra` の列に残るが、AQL が読むのは時点の列（UTC）だった。
+  0.16.0 で、AQL が書いた文字を受け取る（openehr-rails#92）。日付だけの条件は、書いた日付で比べる（`+09:00` の 3 月 1 日 8 時は 3 月 1 日）
+- 時点どうしの条件（`…Z`・`…+09:00` を付けた文字）は、両方に時刻帯があるので、時点で比べる。結果は 0.15.0 と同じ
+- つまり、**時刻帯を切り替えて `+09:00` で書くと、日付だけの条件は、日本の日付で当たる**。切り替える前に保存した記録（`…Z`）は、UTC の日付のまま（4 節）
+- 0.16.0 で、`SELECT` も書いた文字を返す。DV_DATE_TIME の欄に日付だけを書いた記録（帳票の発症日時など）は、`2026-03-01` のように日付だけで返る
+  （0.15.0 までは `2026-03-01T00:00:00Z`）。評価のゴールド a013 の期待行は、これで変わる（ゲート報告 `docs/reports/openehr-rails-0160-gate.md`）
 
 ## 4. すでに保存された記録（`…Z` のもの）
 

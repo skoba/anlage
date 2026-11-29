@@ -517,6 +517,7 @@ gem 本体は改変しない（anlage 内で進め、還流は別途相談・PR�
 - 提案: `datetime_value` と並べて元の ISO 文字列（`datetime_text`）を保持し、`RmObjectBuilder` はそれを優先して DvDateTime を組む（openehr-ruby#59 の解消と併せて部分精度を往復させる）
 - 還流先: openehr-rails（＋openehr-ruby#59）
 - ステータス: **観察ログ**。正式起票は openehr-rails の次回覚醒（#45／0.8.0）で本台帳の項番を添えて中継する（裁定 2026-09-25）。openehr-ruby 側（#58・#59）は第 2 巡マガジンで扱う（既定）
+- 追記（2026-11-29、skoba/anlage#320）: openehr-rails 0.16.0（openehr-rails#92、openehr ~> 2.10）で解消した。AQL は DV_DATE・DV_DATE_TIME を書かれたまま受け取り、`SELECT` も書かれたまま返す（帳票で日付だけを書いた発症日時は `2026-03-01`）。実測は `spec/system/demo_problem_list_spec.rb` と `docs/design/record-time-zone-plan.md` 3.3 節
 
 ## 22. `FieldExtractor` が埋め込みルートの path を `items[at0000]` で書き、field 名を宿主アーキタイプで名前空間化し、DV_QUANTITY の units を先頭 1 つしか載せない
 

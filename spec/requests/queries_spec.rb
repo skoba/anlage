@@ -332,7 +332,7 @@ RSpec.describe "クエリビルダー", type: :request do
 
       expect(doc.at_css("#query_error")).to be_nil
       expect(texts("#query_aql pre").first).to end_with("ORDER BY ev/data[at0001]/items[at0077]/value DESC")
-      expect(texts("#query_result tbody td")).to eq(%w[2025-11-01T00:00:00Z 2025-11-01T00:00:00Z 2025-10-01T00:00:00Z])
+      expect(texts("#query_result tbody td")).to eq(%w[2025-11-01 2025-11-01 2025-10-01])
     end
 
     it "索引に無い項目の並べ替えは、外す" do
