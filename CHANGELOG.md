@@ -2,6 +2,75 @@
 
 Anlage は openEHR の参照実装である。値は合成で、患者は架空。実在の患者のデータを入れない（[既知の制限](docs/known-limitations.md)）。
 
+## v0.3.0（2026-11-29）
+
+前の版はタグ `v0.2.0`（2026-11-27）。この節は、`changelog.d/` の断片 60 件（PR ごとの変更履歴）をまとめたもの。
+依存は openehr 2.9.0、openehr-rails 0.15.0、Ruby 4.0.10。
+
+### 利用者に見える変更
+
+#### 患者の画面
+
+- 患者の画面に、プロブレムリスト、経過（数量の系列ごとの折れ線と表）、検査結果（分析名を行、日付を列にした表。2 点以上の行からグラフ）、
+  依頼と紹介状を出す。グラフはサーバで描く SVG（#219、#220、#221）
+- 数値で精度を作らない: 整数の値に小数点を付けない（148.0 → 148）。DV_QUANTITY の precision があれば、その桁で出す（#250）
+- 「この患者の記録を AQL で引く」。問いに EHR ID を入れた状態で AQL 照会を開く（開いただけでは実行しない）（#210）
+- イベントの時刻が日まで・月までの記録は、記録の開始時刻の日の列に出る（openehr-rails 0.15.0 から。帳票からの記録は当たらない。既知の制限 23）（#289）
+
+#### 画面の定義（定義の組）
+
+- 患者の画面は、画面の定義（`config/definitions/builtin/` の組み込みの定義）の部品の並びで出す。見た目と中身は変わらない（#281）
+- 運用者が `ANLAGE_DEFINITION_BUNDLE` に定義の組を設定すると、患者の画面を、その組の動いている版で出す。版が無いとき、
+  検査に通らないときは、既定の画面と理由の文。rake で版を動かす・戻すと、再起動なしで次の表示に届く（#283）
+- 下書きの組を `?preview=<行の id>` で試しに表示できる（動いている画面は変わらない。ここから開いた帳票の保存は本当に保存されると画面の上に出す）。
+  定義のボタンから開いた帳票は、保存のあと、ボタンの `then` の画面に進む（#294）
+- 定義の組の画面 `/definitions`（読むだけ）: 組と版の一覧、いまのテンプレートでの検査の結果、遷移の図、前の版との差分、下書きの「試しに表示」（#296）
+- 定義の組を登録する表（`definition_bundles`。migration で足す）。`demo:reset` は登録した組も消す（#277）
+- 運用者・定義を書く人向けの rake: `definitions:lint`（検査 D1〜D8）、`definitions:context`（生成 AI に渡す材料。記録・ID・コード・OPT は入れない）、
+  `definitions:diagram`（遷移の図、Mermaid）、`definitions:register`・`activate`・`restore`・`list`（#257、#259、#260、#279）。
+  記録を引く部品には `from` が要る（全体から引くなら `from: { auto: true }`。無ければ検査のエラー）（#281）。
+  認証が無いあいだ、定義の組の書き込みは rake だけ
+
+#### 検索とクエリビルダー
+
+- 並べ替え（表示する項目から 1 つと、昇順・降順。AQL に `ORDER BY`）。数値・文字列・日時の項目で使える。版をまたいで引くときは使えない（#242）
+- 「文で問う」（自然言語から AQL）。**既定はオフ**。運用する人が `ANLAGE_LLM` で選ぶ: `recorded`、`anthropic`（Claude API）、`openai`（同じ形の口。
+  `ANLAGE_LLM_BASE_URL`）、`local`（同じ機械の Ollama）、`lmstudio`（同じ機械の LM Studio）。外の API を呼ぶのは、鍵とモデルを与えたときだけ。
+  1 日の呼び出しの上限 `ANLAGE_LLM_DAILY_CALL_LIMIT`（既定 100）。URL `POST /queries/ask`（#224、#228、#231、#234、#238、#245、#268）。
+  外の API のアダプタ（anthropic・openai）は、偽のクライアントの spec だけで、実際の API ではまだ確かめていない
+
+#### API
+
+- 記録を FHIR の Observation と Condition で読める（`/openehr/fhir/Observation`・`/openehr/fhir/Condition`、`subject` で絞る）。
+  facade が記録に無い値を置くところは既知の制限 24（#273。既知の制限 19 の解消）
+- openehr REST が、記録の context（start_time、setting）と category を返す。記録した日時の文字が REST・FHIR にそのまま残る（openehr-rails 0.15.0。#289）
+- Postman のコレクションに「患者 ID から EHR を引く」（応答の EHR ID が環境の `ehr_id` に入る）と、Observation・Condition の要求（#272、#273）
+
+#### 依存
+
+- openehr 2.6.1 → 2.9.0（日時の `ORDER BY` が月末でも正しい順。既知の制限 20 の解消）（#248）
+- openehr-rails 0.11.0 → 0.12.0 → 0.14.1 → 0.15.0（#210、#255、#289）
+- gem `anthropic` を足した（起動のときには読み込まない）（#234）
+
+### 開発者向けの変更（画面・保存・API は変わらない）
+
+- 見た目の基準 `docs/design/visual-guidelines.md`、色の CSS 変数（`tokens.css`）と部品（`components.css`）（#218）
+- 自然言語から AQL の、接地あり・なしの測定（`rake evaluation:grounding`、`rake evaluation:search_coverage`、測る前の取り決め、問いの文 37）と、
+  手元のモデル（qwen3:4b）での記録、説明の確かめの報告と測定の結果のまとめの骨組み（`docs/nl-grounding-results.md`）（#249）
+- spec: 追跡しているファイルに競合の印が無いこと（#263）、XML の fixture が整形式であること（#284）、README と追跡している文書が空でないこと
+- 開発機の道具: WSL から Windows 側の LM Studio への中継 `script/lmstudio_relay.rb`（#286。アプリは読み込まない）
+
+### 文書
+
+- README を英語を主にした（`README.md`。日本語は `README.ja.md`。空になっていたのを戻した）。`docs/nl-query.md`（英語）と `docs/nl-query.ja.md`
+- 計画書: 患者の画面（U1）、定義の層、画面の定義の登録（D-3・D-4）、記録を FHIR で読み出す道、自然言語から AQL（S4）、記録の時刻帯（#291。実装は openehr-rails の次の版のあと）
+- 帳票のロジックの方針: いまは YAML の軽い定義、GDL2 が普及した時点で乗り換える
+- 既知の制限 20〜24 を足した（20 は解消）
+- `CLAUDE.md` に、commit とマージの前に差分の削除を見る決まり
+- v0.2.0 の変更履歴に、断片の運用の前に入った変更（#65 の依存の更新、#73 の Chrome 158 のつなぎ）を書き足した
+- 定義の育て方の手引きの骨組み `docs/definitions/README.md`（英語）・`README.ja.md`（#306）
+- 受け入れの台本 `docs/demo/acceptance-v0.3.0.md` と、まっさらな Docker で通した記録 `docs/reports/acceptance-v0.3.0-log.md`（#305）
+
 ## v0.2.0（2026-11-27）
 
 前の版はタグ `v0.1.0-jcmi46`（2026-11-18、医療情報学連合大会のチュートリアルで動いた版）。
