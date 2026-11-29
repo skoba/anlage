@@ -118,6 +118,9 @@ RSpec.describe "クエリビルダーの「文で問う」", type: :request do
       follow_redirect!
       expect(request.path).to eq("/queries/new")
       expect(request.query_parameters["nl"]).to eq(NL_QUESTION)
+      # モデルの名前は、URL で持ち回らない（利用者が書き換えられる値を、事実のように画面に出さない。skoba/anlage#313）
+      expect(request.query_parameters.keys).not_to include("model")
+      expect(response.body).not_to include("hand-written")
       expect(texts("#query_columns li .card-label")).to eq([ "プロブレム・診断名（ProblemList）" ])
       expect(texts("#query_conditions li .card-label")).to eq([ "診断確度（ProblemList）" ])
       expect(doc.at_css("#query_conditions input[type=checkbox][value=at0074]")["checked"]).to be_present
@@ -127,7 +130,7 @@ RSpec.describe "クエリビルダーの「文で問う」", type: :request do
       expect(usage.today[:calls]).to eq(1)
     end
 
-    it "移った先に、問いと説明が出る。説明は、選択とカードの文言から組んだもの" do
+    it "移った先に、問いと説明が出る。説明は、選択とカードの文言と、組んだ AQL から組んだもの。AQL の節への案内が付く" do
       record(a002_response)
       post "/queries/ask", params: { nl: NL_QUESTION }
       follow_redirect!
@@ -136,7 +139,9 @@ RSpec.describe "クエリビルダーの「文で問う」", type: :request do
       expect(texts("#nl_explanation p")).to eq([
         "問い: #{NL_QUESTION}",
         "「プロブレム・診断」の「プロブレム・診断名」を表示します。条件: 「診断確度」が 疑い（at0074）。" \
-        "アーキタイプ: openEHR-EHR-EVALUATION.problem_diagnosis.v1。テンプレート: ProblemList。",
+        "引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録を、テンプレートを問わずに引きます。" \
+        "この項目の出どころ: テンプレート ProblemList。",
+        "組んだ AQL と、検査の結果は、下の「AQL」「AQL の検査」の節にあります。",
         "この選択は、文で問う（LLM）から始めました。表示する項目と条件を確かめてから、実行してください。"
       ])
       expect(doc.at_css("#nl_query input[name=nl]")["value"]).to eq(NL_QUESTION)

@@ -580,3 +580,53 @@ LoadError:
 ### まだ確かめていないこと
 
 - LM Studio のサーバーが立っているときに、応答が返ること。日本語の本文が、Windows 側の `curl.exe` を通って崩れないこと（試しで見る）
+
+## R10 説明の文を、実際に引く範囲に合わせる（2026-11-29。`skoba/anlage#313`。R-20261129-4）
+
+### 自己承認した判断
+
+- **引く範囲のアーキタイプは、組んだ AQL の FROM の行から取る**（`NlQuery::Explanation` に `queries:` を渡す。`QueryBuilder::Runner::Query` の列）。
+  選んだカードの ID から取る案は、捨てた（版をまたぐとき、選んだ版しか出ない。`docs/reports/s4-explanation-check.md` 3.3）。
+  版の対応の表（`QueryBuilder::VersionMappings`）から取る案も、捨てた（AQL を組むときに、索引に無い版を落とす。`app/lib/query_builder/cross_version.rb:30`。
+  表と、実際に組んだ AQL が食い違いうる）
+- **「テンプレートを問わずに引きます」は、いつも書く**。根拠: `QueryBuilder::Builder` は、テンプレートで絞る AQL を組まない
+  （`app/lib/query_builder/builder.rb:74`。`template_id:` は SELECT に列を足すだけ）。テンプレートで絞る問い合わせが入るときは、この文を分ける
+- **`Explanation.build` の `queries:` は、必須の引数にした**。呼ぶのは 2 か所（`app/lib/nl_query/runner.rb`、`app/controllers/queries_controller.rb`）で、どちらも AQL を組んだあと
+- **言い方**: 「引く範囲: アーキタイプ <ID> を使った記録を、テンプレートを問わずに引きます。」「この項目の出どころ: テンプレート <名前>。」。
+  いまの説明の文の形（「条件: …。」のように、見出しの言葉と「:」）に合わせた。語彙表に足した（同じコミット）
+- **案内の 1 行は、画面（`app/views/queries/new.html.erb`）に置く**。説明の文（`Explanation`）には入れない（節の名前は、画面のもの）
+- **モデルの名前は、何も足さない**。選択を作れたときは、別の画面に移る（`redirect_to`）ので、応答をそのまま出す所が無い。
+  移った先の URL に `model` が無いこと、画面に出ないことを、spec で留めた
+
+### Red（実行して失敗を確かめた）
+
+説明の文（`spec/lib/nl_query/explanation_spec.rb`。12 例とも失敗。`queries:` を受け取らない）:
+
+```
+ArgumentError:
+  wrong number of arguments (given 2, expected 1)
+# ./app/lib/nl_query/explanation.rb:8:in 'NlQuery::Explanation.build'
+12 examples, 12 failures
+```
+
+案内の 1 行（`spec/requests/queries_nl_spec.rb:133`。説明の文を直したあと）:
+
+```
+expected: ["問い: 診断確度が「疑い」の傷病名", "…", "組んだ AQL と、検査の結果は、下の「AQL」「AQL の検査」の節にあります。", "この選択は、…"]
+     got: ["問い: 診断確度が「疑い」の傷病名", "…この項目の出どころ: テンプレート ProblemList。", "この選択は、…"]
+29 examples, 1 failure
+```
+
+### Green
+
+`bundle exec rspec spec/requests/queries_nl_spec.rb spec/lib/nl_query spec/system/demo_nl_query_spec.rb` → 91 examples, 0 failures。
+`bin/rubocop`（触ったファイル）→ no offenses。
+
+- 報告の 3.2 の選択（傷病名と発症日時、出所の列、期間の条件）: 説明の終わりが「引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録を、
+  テンプレートを問わずに引きます。この項目の出どころ: テンプレート ProblemList。」
+- 報告の 3.3 の選択（`patient_blood_pressure.v1` の Systolic、140 以上、版をまたぐ）: 引く範囲に `blood_pressure.v1` と `blood_pressure.v2` が並ぶ
+
+### まだ確かめていないこと
+
+- 手元のモデルを通した、画面の経路での確かめ直し（文の組み立ては、モデルに依らない。spec は、実物の OPT のカードで通している）
+- 報告の案 3（問いの言葉と、選ばれた項目のつながり）は、この PR に入れていない

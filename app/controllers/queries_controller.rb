@@ -17,7 +17,7 @@ class QueriesController < ApplicationController
     @run = QueryBuilder::Runner.call(columns: @columns, conditions: grouped_selections,
                                      template_id: @template_id, execute: params[:run].present?,
                                      across_versions: @across_versions, corpus: @corpus, order: @order)
-    # 文で問うから来たとき（nl がある）は、いまの選択の説明を出す。説明は選択とカードの文言から組む（LLM は書かない）
+    # 文で問うから来たとき（nl がある）は、いまの選択の説明を出す。説明は選択とカードの文言と、組んだ AQL から組む（LLM は書かない）
     @explanation = explanation if @nl_started && @run.error.nil?
   end
 
@@ -69,8 +69,9 @@ class QueriesController < ApplicationController
   end
 
   def explanation
-    NlQuery::Explanation.build(columns: @columns, conditions: grouped_selections, order: @order,
-                               template_id: @template_id, across_versions: @across_versions)
+    NlQuery::Explanation.build({ columns: @columns, conditions: grouped_selections, order: @order,
+                               template_id: @template_id, across_versions: @across_versions },
+                             queries: @run.queries)
   end
 
   def column_refs

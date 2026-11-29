@@ -1,29 +1,43 @@
 require "rails_helper"
 require "support/nl_query_cards"
 
-# 何をどう引いたかの説明（docs/design/s4-nl-aql-plan.md 1 節の 7）。選択とカードの文言から、決まった形で組む。
+# 何をどう引いたかの説明（docs/design/s4-nl-aql-plan.md 1 節の 7）。選択とカードの文言と、組んだ AQL から、決まった形で組む。
 # LLM には書かせない。実行の結果（記録の中身）は入力に無いので、説明にも現れない。
+# 引く範囲（アーキタイプと版）は、組んだ AQL の FROM から取る。テンプレートは、選んだ項目の出どころとして書く（skoba/anlage#313）。
 RSpec.describe NlQuery::Explanation do
   include_context "nl_query のカード"
 
+  # 画面と同じく、選択から AQL を組み（実行はしない）、その AQL を説明に渡す
   def explain(**selection)
-    described_class.build({ conditions: [], template_id: false, across_versions: false }.merge(selection))
+    selection = { conditions: [], template_id: false, across_versions: false }.merge(selection)
+    run = QueryBuilder::Runner.call(**selection.slice(:columns, :conditions, :template_id, :across_versions, :order), execute: false, corpus: corpus)
+    raise run.error if run.error
+
+    described_class.build(selection, queries: run.queries)
   end
 
-  it "表示する項目、条件、アーキタイプ、テンプレートを書く。値集合の条件は、表示名とコードの両方（a002）" do
+  def register(fixture_name)
+    template = Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/#{fixture_name}.opt").read)
+    template.pathcards = Opt::PathcardExtractor.call(template).cards
+    template.save!
+  end
+
+  it "表示する項目、条件、引く範囲、項目の出どころを書く。値集合の条件は、表示名とコードの両方（a002）" do
     text = explain(columns: [ diagnosis ], conditions: [ { card: certainty, operator: "MATCHES", value: [ "at0074" ] } ])
 
     expect(text).to eq(
       "「プロブレム・診断」の「プロブレム・診断名」を表示します。" \
       "条件: 「診断確度」が 疑い（at0074）。" \
-      "アーキタイプ: openEHR-EHR-EVALUATION.problem_diagnosis.v1。テンプレート: ProblemList。"
+      "引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録を、テンプレートを問わずに引きます。" \
+      "この項目の出どころ: テンプレート ProblemList。"
     )
   end
 
   it "条件が無いとき、条件の文を書かない" do
     expect(explain(columns: [ systolic, diastolic ])).to eq(
       "「血圧」の「収縮期」「拡張期」を表示します。" \
-      "アーキタイプ: openEHR-EHR-OBSERVATION.blood_pressure.v2。テンプレート: CardiologyEncounter。"
+      "引く範囲: アーキタイプ openEHR-EHR-OBSERVATION.blood_pressure.v2 を使った記録を、テンプレートを問わずに引きます。" \
+      "この項目の出どころ: テンプレート CardiologyEncounter。"
     )
   end
 
@@ -71,21 +85,51 @@ RSpec.describe NlQuery::Explanation do
     expect(text).to include("条件: （「収縮期」が 140 mm[Hg] 以上、または、「拡張期」が 90 mm[Hg] 以上）。")
   end
 
-  it "テンプレートも表示する、版をまたいで引く、を書く" do
-    text = explain(columns: [ diagnosis ], template_id: true, across_versions: true)
-
-    expect(text).to include("記録のテンプレートも表示します。")
-    expect(text).to include("アーキタイプの版をまたいで引きます。")
+  it "テンプレートも表示する、を書く" do
+    expect(explain(columns: [ diagnosis ], template_id: true)).to include("記録のテンプレートも表示します。")
   end
 
-  it "同じ項目が 2 つのテンプレートにあるとき、テンプレートを並べる" do
-    referral = Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/jp_referral.opt").read)
-    referral.pathcards = Opt::PathcardExtractor.call(referral).cards
-    referral.save!
+  # docs/reports/s4-explanation-check.md 3.2: 説明の「テンプレート: ProblemList」が、引く範囲と読めた（結果には jp_referral の行も入る）
+  it "テンプレートは、選んだ項目の出どころとして書く。引く範囲は、テンプレートで絞っていないことを書く" do
+    text = explain(columns: [ diagnosis, onset ], template_id: true,
+                   conditions: [ { card: onset, operator: "BETWEEN", value: { from: "2025-01-01", to: "2026-01-01" } } ])
+
+    expect(text).to end_with(
+      "引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録を、テンプレートを問わずに引きます。" \
+      "この項目の出どころ: テンプレート ProblemList。"
+    )
+    expect(text).not_to include("。テンプレート: ")
+  end
+
+  # docs/reports/s4-explanation-check.md 3.3: 版をまたぐとき、説明に v2 が出なかった
+  it "版をまたいで引くとき、実際に引く版を、組んだ AQL からすべて並べる" do
+    register("patient_blood_pressure")
+    v1_systolic = card("patient_blood_pressure.v1", "openEHR-EHR-OBSERVATION.blood_pressure.v1", "at0004")
+
+    text = explain(columns: [ v1_systolic ], across_versions: true, conditions: [ { card: v1_systolic, operator: ">=", value: 140 } ])
+
+    expect(text).to end_with(
+      "アーキタイプの版をまたいで引きます。" \
+      "引く範囲: アーキタイプ openEHR-EHR-OBSERVATION.blood_pressure.v1、openEHR-EHR-OBSERVATION.blood_pressure.v2 を使った記録を、" \
+      "テンプレートを問わずに引きます。" \
+      "この項目の出どころ: テンプレート patient_blood_pressure.v1。"
+    )
+  end
+
+  it "引く範囲のアーキタイプは、選んだカードからではなく、渡された AQL から取る" do
+    queries = [ QueryBuilder::Runner::Query.new(aql: "SELECT o/data[at0001]/events[at0006]/data[at0003]/items[at0004]/value/magnitude\n" \
+                                                     "FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1]") ]
+
+    text = described_class.build({ columns: [ systolic ], conditions: [] }, queries: queries)
+    expect(text).to include("引く範囲: アーキタイプ openEHR-EHR-OBSERVATION.blood_pressure.v1 を使った記録を、")
+  end
+
+  it "同じ項目が 2 つのテンプレートにあるとき、出どころのテンプレートを並べる" do
+    register("jp_referral")
     other = card("jp_referral", "openEHR-EHR-EVALUATION.problem_diagnosis.v1", "at0073")
 
     text = explain(columns: [ diagnosis ], conditions: [ { card: other, operator: "MATCHES", value: [ "at0074" ] } ])
-    expect(text).to end_with("テンプレート: ProblemList、jp_referral。")
+    expect(text).to end_with("この項目の出どころ: テンプレート ProblemList、jp_referral。")
   end
 
   it "並べ替えを書く（skoba/anlage#242）" do
