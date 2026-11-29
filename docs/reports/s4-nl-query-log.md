@@ -587,10 +587,10 @@ LoadError:
 
 - **引く範囲のアーキタイプは、組んだ AQL の FROM の行から取る**（`NlQuery::Explanation` に `queries:` を渡す。`QueryBuilder::Runner::Query` の列）。
   選んだカードの ID から取る案は、捨てた（版をまたぐとき、選んだ版しか出ない。`docs/reports/s4-explanation-check.md` 3.3）。
-  版の対応の表（`QueryBuilder::VersionMappings`）から取る案も、捨てた（AQL を組むときに、索引に無い版を落とす。`app/lib/query_builder/cross_version.rb:29`。
+  版の対応の表（`QueryBuilder::VersionMappings`）から取る案も、捨てた（AQL を組むときに、索引に無い版を落とす。`app/lib/query_builder/cross_version.rb:30`。
   表と、実際に組んだ AQL が食い違いうる）
 - **「テンプレートを問わずに引きます」は、いつも書く**。根拠: `QueryBuilder::Builder` は、テンプレートで絞る AQL を組まない
-  （`app/lib/query_builder/builder.rb:67`。`template_id:` は SELECT に列を足すだけ）。テンプレートで絞る問い合わせが入るときは、この文を分ける
+  （`app/lib/query_builder/builder.rb:74`。`template_id:` は SELECT に列を足すだけ）。テンプレートで絞る問い合わせが入るときは、この文を分ける
 - **`Explanation.build` の `queries:` は、必須の引数にした**。呼ぶのは 2 か所（`app/lib/nl_query/runner.rb`、`app/controllers/queries_controller.rb`）で、どちらも AQL を組んだあと
 - **言い方**: 「引く範囲: アーキタイプ <ID> を使った記録を、テンプレートを問わずに引きます。」「この項目の出どころ: テンプレート <名前>。」。
   いまの説明の文の形（「条件: …。」のように、見出しの言葉と「:」）に合わせた。語彙表に足した（同じコミット）
