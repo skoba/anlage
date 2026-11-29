@@ -33,7 +33,7 @@ RSpec.describe Evaluation::Grounding::Queries do
 
   it "それ以外は、もとの問い（v2 のゴールド）の expected_rows" do
     expect(queries["n002-2"].expected_rows.size).to eq(7)
-    expect(queries["n013-2"].expected_rows.first).to eq([ "ProblemList", "糖尿病性腎症", "2025-10-01T00:00:00Z" ])
+    expect(queries["n013-2"].expected_rows.first).to eq([ "ProblemList", "糖尿病性腎症", "2025-10-01" ])
     expect(queries["n002-2"]).not_to be_both_versions
   end
 
