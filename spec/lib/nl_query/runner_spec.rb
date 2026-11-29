@@ -58,7 +58,8 @@ RSpec.describe NlQuery::Runner do
       expect(result.run.lint).to be_ok
       expect(result.explanation).to eq(
         "「プロブレム・診断」の「プロブレム・診断名」を表示します。条件: 「診断確度」が 疑い（at0074）。" \
-        "アーキタイプ: openEHR-EHR-EVALUATION.problem_diagnosis.v1。テンプレート: ProblemList。"
+        "引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録を、テンプレートを問わずに引きます。" \
+        "この項目の出どころ: テンプレート ProblemList。"
       )
       expect(result.candidates).to eq(candidates)
       expect(result.sha256).to match(/\A\h{64}\z/)
