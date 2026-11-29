@@ -1,0 +1,1 @@
+- 用語サービスの FHIR R5 の操作 `GET /fhir/r5/CodeSystem/$lookup`・`/fhir/r5/ValueSet/$expand`・`/fhir/r5/ValueSet/$validate-code`（#324、R-20261129-10）。読むだけ。マスターを入れていないときは、$lookup は 404、$expand は候補の無い ValueSet、$validate-code は result false。利用者に見える変更: あり（公開する URL が 3 つ増える）

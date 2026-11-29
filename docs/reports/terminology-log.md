@@ -34,3 +34,14 @@
   - 修飾語の前置・後置は、修飾語コードの範囲（仕様説明書: 0001〜7999 は接頭語、8000〜8999 は接尾語）
 - 全件（傷病名 35,716 行）での検索（手元の development、5 件ずつ）: 「とうにょう」50 ms、「糖尿病」24 ms、「こっせつ」46 ms、「心筋梗塞」40 ms、「ずつう」39 ms。
   前方一致が先に来る（「ずつう」→ 頭痛、一次性運動時頭痛 …）
+
+## R3（2026-11-29）3 段: FHIR の形の HTTP（`skoba/anlage#324`）
+
+- `GET /fhir/r5/CodeSystem/$lookup`・`GET /fhir/r5/ValueSet/$expand`・`GET /fhir/r5/ValueSet/$validate-code`（G6 で承認した URL 3 つ）。2 段の口だけを呼ぶ。読むだけ。Basic 認証は、いまのミドルウェアのまま
+- **Red**: `bundle exec rspec spec/requests/fhir_terminology_spec.rb` → 8 examples, 8 failures（経路が無く 404 など）
+- **Green**: 8 examples, 0 failures（`spec/lib/terminology` と合わせて 37 examples, 0 failures）
+- 判断（自己承認。計画書 3.2 節の範囲）:
+  - $lookup: マスターが入っていない・コードが無いは 404、扱わない体系（ICD-10）は 400 `not-supported`、system・code が無ければ 400 `required`（OperationOutcome）。
+    ほかの体系のコードは `property`（code は `coding`、ICD-10 は `icd10_1`・`icd10_2` に `basis`）、カナは `designation`
+  - $expand: マスターが入っていなければ、候補の無い ValueSet（200）。修飾語との組み合わせが必須の印は、R5 の `expansion.property`・`contains.property`（`standaloneForbidden`）
+  - $validate-code: いつも 200 の Parameters（`result`・`message`・`display`）
