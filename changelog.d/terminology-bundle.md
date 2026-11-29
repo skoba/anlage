@@ -1,0 +1,1 @@
+- Docs: 用語サービス 1〜3 段のバンドル報告（`docs/reports/terminology-bundle.md`）（Refs R-20261129-10）。利用者に見える変更ではない（文書）
