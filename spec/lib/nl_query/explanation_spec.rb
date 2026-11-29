@@ -10,7 +10,8 @@ RSpec.describe NlQuery::Explanation do
   # 画面と同じく、選択から AQL を組み（実行はしない）、その AQL を説明に渡す
   def explain(**selection)
     selection = { conditions: [], template_id: false, across_versions: false }.merge(selection)
-    run = QueryBuilder::Runner.call(**selection.slice(:columns, :conditions, :template_id, :across_versions, :order), execute: false, corpus: corpus)
+    run = QueryBuilder::Runner.call(**selection.slice(:columns, :conditions, :template_id, :across_versions, :order, :templates),
+                                    execute: false, corpus: corpus)
     raise run.error if run.error
 
     described_class.build(selection, queries: run.queries, corpus: corpus)
@@ -151,6 +152,19 @@ RSpec.describe NlQuery::Explanation do
 
       expect(text).not_to include("同じ項目とされているもの")
     end
+  end
+
+  # docs/design/s2-template-filter-plan.md 4.3（skoba/anlage#330）
+  it "テンプレートで絞ったとき、引く範囲は「…のうち、テンプレート … の記録だけを引きます」。項目の出どころの文は、そのまま" do
+    register("jp_referral")
+
+    expect(explain(columns: [ diagnosis ], templates: [ "jp_referral" ])).to end_with(
+      "引く範囲: アーキタイプ openEHR-EHR-EVALUATION.problem_diagnosis.v1 を使った記録のうち、テンプレート jp_referral の記録だけを引きます。" \
+      "この項目の出どころ: テンプレート ProblemList。"
+    )
+    expect(explain(columns: [ diagnosis ], templates: %w[ProblemList jp_referral]))
+      .to include("を使った記録のうち、テンプレート ProblemList、jp_referral の記録だけを引きます。")
+    expect(explain(columns: [ diagnosis ], templates: [])).to include("を使った記録を、テンプレートを問わずに引きます。")
   end
 
   it "引く範囲のアーキタイプは、選んだカードからではなく、渡された AQL から取る" do

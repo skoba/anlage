@@ -86,6 +86,16 @@
         <% end %>
       </ul>
       <label><%= check_box_tag "template_id", "1", @template_id, id: "template_id" %> テンプレートも表示する</label>
+      <%# 引く記録を、テンプレートで絞る（skoba/anlage#330）。選択肢が 1 つしか無いときは出さない（選ばれているときは、外せるように出す） %>
+      <% if @template_choices.size > 1 || @templates.any? %>
+        <fieldset id="query_templates">
+          <legend>引く記録のテンプレート</legend>
+          <% @template_choices.each do |template| %>
+            <label><%= check_box_tag "templates[]", template, @templates.include?(template), id: nil %> <%= template %></label>
+          <% end %>
+          <p>選ばなければ、テンプレートを問わずに引きます。</p>
+        </fieldset>
+      <% end %>
       <%= check_box_tag "across_versions", "1", @across_versions, id: "across_versions" %>
       <label for="across_versions">版をまたいで引く</label>
       <p>

@@ -4,7 +4,8 @@ module NlQuery
   # 決まった形で組む。LLM には書かせない。入力に実行の結果が無いので、記録の中身は現れない。
   #
   # 引く範囲（アーキタイプと版）は、組んだ AQL の FROM から取る。版をまたぐときは、版ごとの AQL の分がすべて並ぶ。
-  # テンプレートは、選んだ項目の出どころとして書く。AQL はテンプレートで絞らないので、引く範囲には書かない（skoba/anlage#313）
+  # テンプレートは、選んだ項目の出どころとして書く。引く範囲にテンプレートを書くのは、
+  # 利用者が「引く記録のテンプレート」で絞ったときだけ（selection の templates。skoba/anlage#313、skoba/anlage#330）
   # 版をまたいで引くときは、版の対応の表（mappings）で同じとされている、ほかの版の項目を並べる（skoba/anlage#317）
   class Explanation
     # FROM の ENTRY（QueryBuilder::Builder が組む形: CONTAINS <RM 型> <変数>[<アーキタイプ ID>]）
@@ -23,6 +24,7 @@ module NlQuery
       @columns = Array(selection[:columns])
       @conditions = Array(selection[:conditions])
       @template_id = selection[:template_id]
+      @templates = Array(selection[:templates])
       @across_versions = selection[:across_versions]
       @order = selection[:order]
     end
@@ -33,13 +35,18 @@ module NlQuery
       sentences << "条件: #{@conditions.map { |condition| phrase(condition) }.join('、かつ、')}。" if @conditions.any?
       sentences << "#{quote(label(@order[:card]))}の#{@order[:direction].to_s == 'desc' ? '降順' : '昇順'}に並べます。" if @order
       sentences << "アーキタイプの版をまたいで引きます。" if @across_versions
-      sentences << "引く範囲: アーキタイプ #{queried_archetype_ids.join('、')} を使った記録を、テンプレートを問わずに引きます。" if queried_archetype_ids.any?
+      sentences << "引く範囲: アーキタイプ #{queried_archetype_ids.join('、')} を使った記録#{template_scope}" if queried_archetype_ids.any?
       sentences << "同じ項目とされているもの: #{same_items.join('、')}。" if @across_versions && same_items.any?
       sentences << "この項目の出どころ: テンプレート #{identities('template_id').join('、')}。"
       sentences.join
     end
 
     private
+
+    # テンプレートで絞っているか（skoba/anlage#330）。絞るのは、利用者が画面で選んだときだけ
+    def template_scope
+      @templates.any? ? "のうち、テンプレート #{@templates.join('、')} の記録だけを引きます。" : "を、テンプレートを問わずに引きます。"
+    end
 
     # 組んだ AQL が引くアーキタイプ（版つき）。AQL の FROM の行から取る
     def queried_archetype_ids

@@ -664,3 +664,68 @@ to end with "…同じ項目とされているもの: 「Systolic」と「収縮
 `bin/rubocop`（触ったファイル）→ no offenses。
 
 - 画面の経路（`GET /queries/new`、`demo_initial`、3.3 の選択）の例は、実装のあとに足した留め（Red は取っていない）
+
+## R12 クエリビルダー: 引く記録を、テンプレートで絞る（2026-11-30。`skoba/anlage#330`。R-20261129-12）
+
+計画は `docs/design/s2-template-filter-plan.md`（案 A）。実装で分かったことは、同じ文書の 8 節。
+
+### 自己承認した判断
+
+- **索引に無い ID の検査は、`QueryBuilder::Runner` に置く**（`Corpus#template_ids` と比べる）。`Builder` は、索引を持たない
+  （入力はカードだけ）ので、文字列のリテラルとして、いまの `quote`（`\` と `"` を逃がす）で書くだけにした。
+  計画の 4.1 は「Builder が断る」と読めるが、断る場所を Runner に移した（断ること自体と、理由の文は、計画のとおり）
+- **索引に無い ID が URL にあるときは、黙って外さず、組まない**（「実行しませんでした: 索引に無いテンプレートでは絞れない（…）」）。
+  黙って外すと、絞ったつもりの URL が、絞らない結果を返す。欄には、その ID を残す（外せるように）
+- **選択肢は、選んだ項目の ENTRY のアーキタイプを、パスに持つカードのテンプレート**（`Builder.entry_archetype_id`）。
+  CLUSTER の項目（検査の分析項目など）でも、FROM に書く ENTRY で決まる。版をまたぐときは、版の対応の表の版の分も入れる
+- **WHERE の先頭に置く**（計画のとおり）。1 つのときも `MATCHES {…}`（`=` と分けない）
+- **`demo_initial` で、紹介状のテンプレートが索引に無いこと**（計画書の 8.1）は、計画のとおりに実装して、決めてほしいこととして書いた（8.2）。
+  spec では、紹介状のテンプレートを登録してから確かめている
+
+### Red（実行して失敗を確かめた）
+
+Builder（`spec/lib/query_builder/builder_spec.rb`）:
+
+```
+ArgumentError:
+  unknown keyword: :templates
+29 examples, 5 failures
+```
+
+Runner（`spec/lib/query_builder/runner_spec.rb`。Builder のあと）: `unknown keyword: :templates`、3 examples, 3 failures。
+引数を足したあと、1 例が、別の理由で落ちた（下の「実測で分かったこと」）:
+
+```
+expected: nil
+     got: "索引に無いテンプレートでは絞れない（jp_referral）"
+```
+
+画面と説明（`spec/requests/queries_spec.rb`、`spec/lib/nl_query/explanation_spec.rb`。Runner のあと）:
+
+```
+1) …「引く記録のテンプレート」の欄が出る。…   NoMethodError: undefined method 'text' for nil
+2) …選ぶと、AQL の WHERE に入り、…          expected "SELECT … FROM EHR e CONTAINS COMPOSITION c CONTAINS EVALUATION ev[…]" to end with "WHERE c/archetype_details/template_id/value MATCHES {\"jp_referral\"}"
+3) …索引に無いテンプレートの ID が URL に…   expected … to include "実行しませんでした: 索引に無いテンプレートでは絞れない（no_such_template）"
+4) …テンプレートで絞ったとき、引く範囲は…   expected "…を使った記録を、テンプレートを問わずに引きます。…" to end with "…を使った記録のうち、テンプレート jp_referral の記録だけを引きます。…"
+7 examples, 4 failures
+```
+
+（「選ばない URL は 18 行」「選択肢が 1 つなら欄を出さない」「登録する前は欄を出さない」の 3 例は、書く前から通る留め）
+
+### 実測で分かったこと
+
+- `demo_initial` では、紹介状（`jp_referral`）の記録が 5 件あるが、テンプレートは登録されていない。索引のテンプレートは 5 つ。
+  記録のテンプレートの内訳（`SELECT c/archetype_details/template_id/value FROM EHR e CONTAINS COMPOSITION c`）:
+  ProblemList 13、CardiologyEncounter 11、LabResultReport 42、bmi_calculation 7、jp_referral 5、patient_blood_pressure.v1 6
+
+### Green
+
+`spec/lib/query_builder`・`spec/requests/queries_spec.rb`・`spec/requests/queries_nl_spec.rb`・`spec/lib/nl_query`・
+`spec/system/demo_query_builder_spec.rb`・`spec/system/demo_nl_query_spec.rb`・`spec/docs` → 231 examples, 0 failures。
+`bin/rubocop app spec/lib/query_builder spec/requests/queries_spec.rb spec/lib/nl_query` → no offenses。
+
+### まだ確かめていないこと
+
+- 実ブラウザで、欄のチェックを入れて「AQL を組む」「実行」を押す操作（request spec は、URL のパラメータで確かめている。
+  欄は、いまの GET のフォームの中のチェックボックスなので、ほかの欄と同じに送られる見込み。推論）
+- 記録に `archetype_details/template_id` が無い COMPOSITION があるときの動き（計画書の 2 節の「まだ確かめていないこと」のまま）

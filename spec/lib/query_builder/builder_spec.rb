@@ -273,5 +273,52 @@ RSpec.describe QueryBuilder::Builder do
 
       expect(aql.lines.last).to eq("ORDER BY ev/data[at0001]/items[at0077]/value DESC")
     end
+
+    # 引く記録を、テンプレートで絞る（docs/design/s2-template-filter-plan.md 4.1、skoba/anlage#330）
+    describe "テンプレートで絞る（templates:）" do
+      it "templates が無い・空なら、いまと同じ AQL" do
+        plain = build(columns: [ diagnosis ])
+
+        expect(build(columns: [ diagnosis ], templates: nil)).to eq(plain)
+        expect(build(columns: [ diagnosis ], templates: [])).to eq(plain)
+        expect(build(columns: [ diagnosis ], templates: [ "", " " ])).to eq(plain)
+      end
+
+      it "templates が 1 つのとき、WHERE に、記録のテンプレートの MATCHES が入る" do
+        expect(build(columns: [ diagnosis ], templates: [ "ProblemList" ])).to eq(<<~AQL.chomp)
+          SELECT ev/data[at0001]/items[at0002]/value/value
+          FROM EHR e CONTAINS COMPOSITION c CONTAINS EVALUATION ev[#{QB_PD}]
+          WHERE c/archetype_details/template_id/value MATCHES {"ProblemList"}
+        AQL
+      end
+
+      it "いくつも選べる。ほかの条件とは AND でつながり、先頭に入る" do
+        aql = build(columns: [ diagnosis ], templates: %w[ProblemList jp_referral],
+                    conditions: [ { card: certainty, operator: "MATCHES", value: [ "at0074" ] } ])
+
+        expect(aql.lines.last).to eq(
+          'WHERE c/archetype_details/template_id/value MATCHES {"ProblemList", "jp_referral"} AND ' \
+          'ev/data[at0001]/items[at0073]/value/defining_code/code_string MATCHES {"at0074"}'
+        )
+      end
+
+      it "どちらかを満たす（OR の組）と一緒でも、組の括弧の外に AND で入る" do
+        aql = build(columns: [ diagnosis ], templates: [ "ProblemList" ], conditions: [
+          { any: [ { card: diagnosis, operator: "=", value: "狭心症" }, { card: diagnosis, operator: "=", value: "高血圧症" } ] }
+        ])
+
+        expect(aql.lines.last).to eq(
+          'WHERE c/archetype_details/template_id/value MATCHES {"ProblemList"} AND ' \
+          '(ev/data[at0001]/items[at0002]/value/value = "狭心症" OR ev/data[at0001]/items[at0002]/value/value = "高血圧症")'
+        )
+      end
+
+      it "出所の列（template_id:）とは別。両方を付けられる" do
+        aql = build(columns: [ diagnosis ], template_id: true, templates: [ "jp_referral" ])
+
+        expect(aql).to start_with("SELECT c/archetype_details/template_id/value, ev/")
+        expect(aql).to end_with('WHERE c/archetype_details/template_id/value MATCHES {"jp_referral"}')
+      end
+    end
   end
 end

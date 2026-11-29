@@ -28,6 +28,10 @@ module QueryBuilder
       @archetype_ids ||= @cards.map { |card| card.dig("identity", "archetype_id") }.uniq
     end
 
+    def template_ids
+      @template_ids ||= @cards.map { |card| card.dig("identity", "template_id") }.uniq
+    end
+
     def include?(archetype_id) = archetype_ids.include?(archetype_id)
 
     # archetype_id のルートから見た節パス → カードの配列
