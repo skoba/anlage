@@ -7,3 +7,6 @@ db/schema.rb linguist-generated
 vendor/* linguist-vendored
 config/credentials/*.yml.enc diff=rails_credentials
 config/credentials.yml.enc diff=rails_credentials
+
+# 用語サービスの fixture は、配られたマスターの行をそのまま（Windows-31J、CRLF）。改行を変えない（skoba/anlage#322）
+spec/fixtures/terminology/*.txt -text

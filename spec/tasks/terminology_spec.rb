@@ -1,0 +1,23 @@
+require "rails_helper"
+
+# 用語サービスのマスターを入れる rake（skoba/anlage#322、計画書 4.1 節）。マスターのファイルは、運用者が自分で取る
+RSpec.describe "rake terminology:load" do
+  let(:fixtures) { Rails.root.join("spec/fixtures/terminology") }
+
+  after { %w[KIND VERSION FILE RETIRED].each { ENV.delete(_1) } }
+
+  def run_task(**env)
+    env.each { |key, value| ENV[key.to_s] = value.to_s }
+    Rake::Task["terminology:load"].reenable
+    Rake::Task["terminology:load"].invoke
+  end
+
+  it "傷病名マスターと旧傷病名管理ファイルを入れ、入れた件数を出す" do
+    expect { run_task(KIND: "disease", VERSION: "2026-06-01", FILE: fixtures.join("b_20260601_extract.txt"), RETIRED: fixtures.join("hb_20260601_extract.txt")) }
+      .to output(/disease の版 2026-06-01 を入れた: 9 件（廃止 2 件）/).to_stdout
+  end
+
+  it "使い方が足りないときは、使い方を出して止まる" do
+    expect { run_task(KIND: "disease") }.to raise_error(SystemExit).and output(/使い方: bin\/rails terminology:load/).to_stderr
+  end
+end
