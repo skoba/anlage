@@ -630,3 +630,37 @@ expected: ["問い: 診断確度が「疑い」の傷病名", "…", "組んだ 
 
 - 手元のモデルを通した、画面の経路での確かめ直し（文の組み立ては、モデルに依らない。spec は、実物の OPT のカードで通している）
 - 報告の案 3（問いの言葉と、選ばれた項目のつながり）は、この PR に入れていない
+
+## R11 説明に、版の対応の表で同じとされている項目を並べる（2026-11-29。`skoba/anlage#317`。R-20261129-8）
+
+### 自己承認した判断
+
+- **並べるのは、組んだ AQL が引く版の項目だけ**（版の対応の表の版 ∩ AQL の FROM の版 − 選んだ項目の版）。表にあっても、
+  索引に無くて AQL が組まれない版（`app/lib/query_builder/cross_version.rb:30`）は、並べない（引かないものを、引くように見せない）
+- **文の形**: 「同じ項目とされているもの: 「<選んだ項目>」と「<ほかの版の項目>」（<テンプレート>、<アーキタイプの名前と版>）。」。
+  報告の 7.2 の例に、選んだ側のラベルを足した（項目を 2 つ以上選んだとき、どれの話かが分からなくなるため）。
+  アーキタイプは、例のとおり、短い形（`blood_pressure.v2`）。長い ID は、すぐ前の「引く範囲」の文にある
+- **置く場所は、「引く範囲」の文のあと、「この項目の出どころ」の文の前**
+- **`Explanation.build` に `mappings:`（既定は `VersionMappings.default`）と `corpus:` を足した**。使うのは、レビュー済み（active）の行だけ
+  （`VersionMappings#archetype_ids`）
+
+### Red（実行して失敗を確かめた）
+
+引数だけを足して、中身を書く前（`spec/lib/nl_query/explanation_spec.rb`）:
+
+```
+expected "…テンプレートを問わずに引きます。この項目の出どころ: テンプレート patient_blood_pressure.v1。"
+to end with "…同じ項目とされているもの: 「Systolic」と「収縮期」（CardiologyEncounter、blood_pressure.v2）。この項目の出どころ: テンプレート patient_blood_pressure.v1。"
+16 examples, 2 failures
+```
+
+（落ちたのは、3.3 の選択の例と、項目が 2 つの例。「またがないときは出さない」「対応が無いときは足さない」「AQL が引かない版は並べない」の
+3 例は、書く前から通る形の留めで、Red にはなっていない）
+
+### Green
+
+`spec/lib/nl_query/explanation_spec.rb` → 16 examples, 0 failures。
+`spec/requests/queries_nl_spec.rb`・`spec/lib/nl_query`・`spec/system/demo_nl_query_spec.rb`・`spec/requests/queries_spec.rb` → 125 examples, 0 failures。
+`bin/rubocop`（触ったファイル）→ no offenses。
+
+- 画面の経路（`GET /queries/new`、`demo_initial`、3.3 の選択）の例は、実装のあとに足した留め（Red は取っていない）

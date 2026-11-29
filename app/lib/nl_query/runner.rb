@@ -69,7 +69,7 @@ module NlQuery
       return result(:rejected, reason: run.error, **common) if run.queries.empty?
       return result(:rejected, reason: run.lint.findings.select(&:error?).map(&:message).join("／"), **common) unless run.lint.ok?
 
-      result(:ok, selection: selection, explanation: Explanation.build(selection, queries: run.queries), run: run, **common)
+      result(:ok, selection: selection, explanation: Explanation.build(selection, queries: run.queries, corpus: @corpus), run: run, **common)
     end
 
     def result(status, **fields)

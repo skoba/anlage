@@ -13,7 +13,7 @@ RSpec.describe NlQuery::Explanation do
     run = QueryBuilder::Runner.call(**selection.slice(:columns, :conditions, :template_id, :across_versions, :order), execute: false, corpus: corpus)
     raise run.error if run.error
 
-    described_class.build(selection, queries: run.queries)
+    described_class.build(selection, queries: run.queries, corpus: corpus)
   end
 
   def register(fixture_name)
@@ -112,8 +112,45 @@ RSpec.describe NlQuery::Explanation do
       "アーキタイプの版をまたいで引きます。" \
       "引く範囲: アーキタイプ openEHR-EHR-OBSERVATION.blood_pressure.v1、openEHR-EHR-OBSERVATION.blood_pressure.v2 を使った記録を、" \
       "テンプレートを問わずに引きます。" \
+      "同じ項目とされているもの: 「Systolic」と「収縮期」（CardiologyEncounter、blood_pressure.v2）。" \
       "この項目の出どころ: テンプレート patient_blood_pressure.v1。"
     )
+  end
+
+  # docs/reports/s4-explanation-check.md 7.2 の案 3b（skoba/anlage#317）。版の対応の表（config/version_mappings.yml）とカードから組む
+  describe "版の対応の表で同じとされている、ほかの版の項目" do
+    before { register("patient_blood_pressure") }
+
+    let(:v1_systolic) { card("patient_blood_pressure.v1", "openEHR-EHR-OBSERVATION.blood_pressure.v1", "at0004") }
+    let(:v1_diastolic) { card("patient_blood_pressure.v1", "openEHR-EHR-OBSERVATION.blood_pressure.v1", "at0005") }
+
+    it "選んだ項目が 2 つのとき、項目ごとに並べる。同じ項目は 1 回だけ（表示と条件の両方にあっても）" do
+      text = explain(columns: [ systolic, diastolic ], across_versions: true, conditions: [ { card: systolic, operator: ">=", value: 140 } ])
+
+      expect(text).to include(
+        "同じ項目とされているもの: 「収縮期」と「Systolic」（patient_blood_pressure.v1、blood_pressure.v1）、" \
+        "「拡張期」と「Diastolic」（patient_blood_pressure.v1、blood_pressure.v1）。"
+      )
+    end
+
+    it "版をまたいで引かないときは、出さない（並べると、その版も引くように読める）" do
+      expect(explain(columns: [ v1_systolic ])).not_to include("同じ項目とされているもの")
+    end
+
+    it "版の対応の無い項目では、何も足さない" do
+      queries = [ QueryBuilder::Runner::Query.new(aql: "FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1]") ]
+      text = described_class.build({ columns: [ v1_systolic ], conditions: [], across_versions: true }, queries: queries,
+                                   mappings: QueryBuilder::VersionMappings.none, corpus: corpus)
+
+      expect(text).not_to include("同じ項目とされているもの")
+    end
+
+    it "組んだ AQL が引かない版の項目は、並べない" do
+      queries = [ QueryBuilder::Runner::Query.new(aql: "FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1]") ]
+      text = described_class.build({ columns: [ v1_systolic ], conditions: [], across_versions: true }, queries: queries, corpus: corpus)
+
+      expect(text).not_to include("同じ項目とされているもの")
+    end
   end
 
   it "引く範囲のアーキタイプは、選んだカードからではなく、渡された AQL から取る" do

@@ -71,7 +71,7 @@ class QueriesController < ApplicationController
   def explanation
     NlQuery::Explanation.build({ columns: @columns, conditions: grouped_selections, order: @order,
                                template_id: @template_id, across_versions: @across_versions },
-                             queries: @run.queries)
+                             queries: @run.queries, corpus: @corpus)
   end
 
   def column_refs
