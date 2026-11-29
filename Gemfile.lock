@@ -206,7 +206,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
-    openehr (2.10.0)
+    openehr (2.11.0)
       activesupport
       builder
       i18n
@@ -532,7 +532,7 @@ CHECKSUMS
   nokogiri (1.19.7-arm-linux-musl) sha256=28d0ff0c87b6bb2e56580323a6fb049d5d4a02b94f0958fdd47e9ac146991c77
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
-  openehr (2.10.0) sha256=0b26c0b30ece587d924247e350f0696f94a9bb0cfa65f214fabe4a0c5a209ca3
+  openehr (2.11.0) sha256=c3b1270937acdcbbc0f60cd3353d47683b34192f5a2e36596ea405db1cb5380f
   openehr-rails (0.16.0) sha256=cd0e069a382c065bb1853b7fd04ff2f97f696a63092888eb8a483aee8e7e6faa
   opentelemetry-api (1.11.1) sha256=d07f9987ea6240b3fd5ed5dd7450f93c58e403e0553e804069c23ae18ba61ff7
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
