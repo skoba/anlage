@@ -153,9 +153,10 @@ RSpec.describe QueryBuilder::Runner do
       descending = described_class.call(columns: [ diagnosis, onset ], conditions: [ range ], order: { card: onset, direction: :desc })
 
       expect(ascending.lint.findings.select(&:error?)).to be_empty
-      expect(ascending.rows.map(&:last)).to eq(%w[2025-10-01T00:00:00Z 2025-11-01T00:00:00Z 2025-11-01T00:00:00Z])
+      # 発症日時は日付だけで書かれている。openehr-rails 0.16.0 から、AQL は書かれたまま返す（skoba/anlage#320）
+      expect(ascending.rows.map(&:last)).to eq(%w[2025-10-01 2025-11-01 2025-11-01])
       expect(ascending.rows.first.first).to eq("糖尿病性腎症")
-      expect(descending.rows.map(&:last)).to eq(%w[2025-11-01T00:00:00Z 2025-11-01T00:00:00Z 2025-10-01T00:00:00Z])
+      expect(descending.rows.map(&:last)).to eq(%w[2025-11-01 2025-11-01 2025-10-01])
     end
 
     # 既知の制限 20（openehr 2.6.1 では、月末で順が逆になった）が戻らないことの pin。エンジンは、この比較で並べる

@@ -83,7 +83,10 @@ RSpec.describe "demo:reset" do
         FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v2]
       AQL
       expect(rows.size).to eq(11)
-      expect(rows).to all(satisfy { |start_time, event_time| start_time == event_time })
+      # 同じ時点。openehr-rails 0.16.0 から AQL は書かれたまま返し、イベント時刻は +09:00、context の start_time は Z で書かれている
+      # （skoba/anlage#320）。start_time を文字で渡すのは時刻帯の計画 6 節の 2 で、そのとき文字どうしの一致に戻す
+      expect(rows).to all(satisfy { |start_time, event_time| Time.iso8601(start_time) == Time.iso8601(event_time) })
+      expect(rows.map(&:last)).to all(end_with("+09:00"))
     end
 
     it "傷病名 18 件の診断確度とコード（5A11 は DEMO-01 の 2型糖尿病と紹介状だけ）" do

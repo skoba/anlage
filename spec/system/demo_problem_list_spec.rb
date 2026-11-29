@@ -43,10 +43,9 @@ RSpec.describe "デモ動線: ProblemList のフォーム入力→保存→AQL�
 
     result = OpenehrRails::Aql::Executor.execute(query)
 
-    # 正本（canonical JSON）は日付精度のまま。AQL は RM グラフ（openehr-rails の
-    # date_time_value 列）から読み戻すため "…T00:00:00Z" に正規化される——精度の損失は
-    # gem 側の課題（docs/upstream-candidates.md 21 項）。壇上で見えるのは後者。
+    # 正本（canonical JSON）は日付精度のまま。AQL も、openehr-rails 0.16.0 から書かれたまま返す
+    # （openehr-rails#92。0.15.0 までは "…T00:00:00Z" に正規化した。docs/upstream-candidates.md 21 項）。skoba/anlage#320
     expect(Composition.last.rm_composition.dig("content", 0, "data", "items", 1, "value", "value")).to eq("2026-03-01")
-    expect(result.rows).to eq([ [ "ProblemList", "2型糖尿病", "2026-03-01T00:00:00Z", "疑い" ] ])
+    expect(result.rows).to eq([ [ "ProblemList", "2型糖尿病", "2026-03-01", "疑い" ] ])
   end
 end
