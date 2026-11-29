@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
   create_table "compositions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.json "rm_composition", null: false
@@ -192,5 +192,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000001) do
     t.index ["template_id", "version"], name: "index_templates_on_template_id_and_version", unique: true
   end
 
+  create_table "terminology_code_systems", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "version", null: false
+    t.json "source_files", null: false
+    t.datetime "loaded_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind"], name: "index_terminology_code_systems_on_kind", unique: true
+  end
+
+  create_table "terminology_concept_codings", force: :cascade do |t|
+    t.integer "concept_id", null: false
+    t.string "system", null: false
+    t.string "code", null: false
+    t.string "role"
+    t.index ["concept_id"], name: "index_terminology_concept_codings_on_concept_id"
+    t.index ["system", "code"], name: "index_terminology_concept_codings_on_system_and_code"
+  end
+
+  create_table "terminology_concepts", force: :cascade do |t|
+    t.integer "code_system_id", null: false
+    t.string "kind", null: false
+    t.string "key_number"
+    t.string "display", null: false
+    t.string "short_display"
+    t.string "kana"
+    t.string "search_text", null: false
+    t.string "status", null: false
+    t.boolean "standalone_forbidden", default: false, null: false
+    t.date "listed_on"
+    t.date "changed_on"
+    t.date "abolished_on"
+    t.string "successor_receipt_code"
+    t.string "successor_key_number"
+    t.json "raw", null: false
+    t.index ["code_system_id"], name: "index_terminology_concepts_on_code_system_id"
+    t.index ["kind", "key_number"], name: "index_terminology_concepts_on_kind_and_key_number"
+  end
+
   add_foreign_key "compositions", "templates"
+  add_foreign_key "terminology_concept_codings", "terminology_concepts", column: "concept_id"
+  add_foreign_key "terminology_concepts", "terminology_code_systems", column: "code_system_id"
 end

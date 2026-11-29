@@ -1,0 +1,22 @@
+# 用語サービスの進行記録
+
+裁定: R-20261129-9 の 3（計画）、R-20261129-10（ゲートへの回答。1〜3 段を進める）。計画書: `docs/design/terminology-service-plan.md`。
+
+## R1（2026-11-29）1 段: 表とローダー（`skoba/anlage#322`）
+
+- マスターのファイルを取った（G7）。取ったファイルは scratch に置き、リポジトリには置いていない:
+  - 傷病名マスター `b.zip`（`b_20260601.txt`、SHA-256 `a8ef89cb…`）、修飾語マスター `z.zip`（`z_20260601.txt`、`9d5d505b…`）、
+    旧傷病名管理ファイル `hb_20260601.zip`（`a4861762…`）。どれも令和 8 年 6 月 1 日の配布
+- 実測（計画書 4.2 節に書いた）: Windows-31J・CRLF、どの項目も `"` で囲まれる（3 ファイル 38,106 行）。項目の数は 46・19。
+  旧傷病名管理ファイルは、変更区分が全部 9 で、病名管理番号が空（移行先病名管理番号はある）
+- fixture: 配られたファイルから行をそのまま抜き出した（`spec/fixtures/terminology/`。先頭のコメントに出どころと版）。
+  傷病名 7 行（0000999 未コード化傷病名、2500015 ２型糖尿病、2503005 糖尿病性腎症〔ICD-10 が 2 つ〕、4139007 狭心症、8833421 高血圧症、
+  8290015 骨折〔単独使用禁止区分 01〕、8830496 一眼半水平注視麻痺症候群〔廃止の病名の移行先〕）、旧傷病名 2 行（3489034〔移行先あり〕、7450008〔移行先なし〕）、
+  修飾語 3 行（2049 左、4012 急性、8002 の疑い）。改行を変えないよう `.gitattributes` に `-text`
+- **Red**: `bundle exec rspec spec/lib/terminology spec/tasks/terminology_spec.rb` → `NameError: uninitialized constant Terminology`（0 examples, 2 errors occurred outside of examples）
+- **Green**: 14 examples, 0 failures
+- csv は Ruby 4.0 の既定の gem ではなく、bundle にも無い（`LoadError: cannot load such file -- csv`）。gem は足さない（G6）ので、3 ファイルの全行で確かめた形
+  （どの項目も `"` で囲まれ、中に `"` が無い）に合わせた読み方にし、合わない行は FormatError
+- **Refactor**: 1 行ずつ `create!` では、傷病名の全件が 10 分を超えた（止めた）。1,000 行ずつ `insert_all!` にして、傷病名 35,716 行（廃止 8,032）が 12.8 秒、
+  修飾語 2,390 行が 3.5 秒（手元の development の DB）。id はローダーで振る（SQLite は RETURNING の並びを約束しない）。spec は緑のまま
+- 全件で確かめた例: 糖尿病性腎症（2503005）に、病名管理番号 20071578・傷病名コード 2503005・病名交換用コード MEF5・ICD-10 E142（icd10_1）・N083（icd10_2）の 5 つの組

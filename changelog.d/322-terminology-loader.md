@@ -1,0 +1,1 @@
+- 用語サービスの表とローダー（#322、R-20261129-10）。`bin/rails terminology:load KIND=disease|modifier VERSION=… FILE=… [RETIRED=…]` で、運用者が取ったレセプト電算の傷病名マスター（と旧傷病名管理ファイル）・修飾語マスターを入れる。病名管理番号を軸に、傷病名コード・病名交換用コード・ICD-10 のどれからでも引ける。migration で表 3 つを足す。利用者に見える変更: あり（運用者の rake と migration。画面は変わらない）
