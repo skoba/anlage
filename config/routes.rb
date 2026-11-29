@@ -57,5 +57,10 @@ Rails.application.routes.draw do
   get "fhir/r5/StructureDefinition/:id", to: "fhir/profiles#show",
       constraints: { id: /[^\/]+/ }, format: false
 
+  # 用語サービスの FHIR の操作（読むだけ。skoba/anlage#324、R-20261129-10 の G6）
+  get "fhir/r5/CodeSystem/$lookup", to: "fhir/terminology#lookup", format: false
+  get "fhir/r5/ValueSet/$expand", to: "fhir/terminology#expand", format: false
+  get "fhir/r5/ValueSet/$validate-code", to: "fhir/terminology#validate_code", format: false
+
   root "templates#index"
 end
