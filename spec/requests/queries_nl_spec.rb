@@ -173,6 +173,22 @@ RSpec.describe "クエリビルダーの「文で問う」", type: :request do
       expect(doc.at_css("#nl_query input[name=nl]")["value"]).to eq(NL_QUESTION)
     end
 
+    # docs/reports/s4-explanation-check.md 3.3 の選択（skoba/anlage#317）。版の対応の表とカードから組む
+    it "版をまたいで引く選択の説明に、版の対応の表で同じとされている、ほかの版の項目が出る。またがないときは出ない" do
+      systolic = corpus.cards.find do |card|
+        card["identity"].values_at("template_id", "at_code") == [ "patient_blood_pressure.v1", "at0004" ] && card.dig("semantics", "labels", 0, "text") == "Systolic"
+      end
+      selection = { columns: [ QueryBuilder::Corpus.ref(systolic) ], nl: "アーキタイプの版をまたいで、収縮期血圧の値" }
+
+      get "/queries/new", params: selection.merge(across_versions: "1")
+      expect(texts("#nl_explanation p")[1]).to include(
+        "同じ項目とされているもの: 「Systolic」と「収縮期」（CardiologyEncounter、blood_pressure.v2）。"
+      )
+
+      get "/queries/new", params: selection
+      expect(texts("#nl_explanation p")[1]).not_to include("同じ項目とされているもの")
+    end
+
     it "選択を作れなかったあと、手で選んだ選択には、「文で問うから始めました」の説明を付けない" do
       record("プロブレム・診断名を表示します。")
       post "/queries/ask", params: { nl: NL_QUESTION }

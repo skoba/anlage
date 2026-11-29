@@ -5,18 +5,21 @@ module NlQuery
   #
   # 引く範囲（アーキタイプと版）は、組んだ AQL の FROM から取る。版をまたぐときは、版ごとの AQL の分がすべて並ぶ。
   # テンプレートは、選んだ項目の出どころとして書く。AQL はテンプレートで絞らないので、引く範囲には書かない（skoba/anlage#313）
+  # 版をまたいで引くときは、版の対応の表（mappings）で同じとされている、ほかの版の項目を並べる（skoba/anlage#317）
   class Explanation
     # FROM の ENTRY（QueryBuilder::Builder が組む形: CONTAINS <RM 型> <変数>[<アーキタイプ ID>]）
     FROM_ENTRY = /CONTAINS \w+ \w+\[(openEHR-EHR-[^\]]+)\]/
 
     COMPARISONS = { ">=" => "以上", ">" => "より大きい", "<" => "未満", "<=" => "以下", "=" => "に等しい" }.freeze
 
-    def self.build(selection, queries:)
-      new(selection, queries).build
+    def self.build(selection, queries:, mappings: QueryBuilder::VersionMappings.default, corpus: nil)
+      new(selection, queries, mappings, corpus).build
     end
 
-    def initialize(selection, queries)
+    def initialize(selection, queries, mappings, corpus)
       @queries = Array(queries)
+      @mappings = mappings
+      @corpus = corpus
       @columns = Array(selection[:columns])
       @conditions = Array(selection[:conditions])
       @template_id = selection[:template_id]
@@ -31,6 +34,7 @@ module NlQuery
       sentences << "#{quote(label(@order[:card]))}の#{@order[:direction].to_s == 'desc' ? '降順' : '昇順'}に並べます。" if @order
       sentences << "アーキタイプの版をまたいで引きます。" if @across_versions
       sentences << "引く範囲: アーキタイプ #{queried_archetype_ids.join('、')} を使った記録を、テンプレートを問わずに引きます。" if queried_archetype_ids.any?
+      sentences << "同じ項目とされているもの: #{same_items.join('、')}。" if @across_versions && same_items.any?
       sentences << "この項目の出どころ: テンプレート #{identities('template_id').join('、')}。"
       sentences.join
     end
@@ -40,6 +44,28 @@ module NlQuery
     # 組んだ AQL が引くアーキタイプ（版つき）。AQL の FROM の行から取る
     def queried_archetype_ids
       @queried_archetype_ids ||= @queries.flat_map { |query| query.aql.to_s[/^FROM .*$/].to_s.scan(FROM_ENTRY).flatten }.uniq
+    end
+
+    # 版の対応の表（config/version_mappings.yml の、レビュー済みの行）で、選んだ項目と同じとされている、ほかの版の項目
+    # （skoba/anlage#317）。組んだ AQL が引く版のものだけを並べる。対応の無い項目には、何も足さない
+    def same_items
+      @same_items ||= cards.uniq.flat_map do |card|
+        siblings(card).map do |sibling|
+          identity = sibling.fetch("identity")
+          "#{quote(label(card))}と#{quote(label(sibling))}（#{identity['template_id']}、#{identity['archetype_id'].sub(/\AopenEHR-EHR-[A-Z_]+\./, '')}）"
+        end
+      end
+    end
+
+    def siblings(card)
+      own = card.dig("identity", "archetype_id")
+      others = Array(@mappings.archetype_ids(card)) & queried_archetype_ids - [ own ]
+      return [] if others.empty?
+
+      (@corpus || QueryBuilder::Corpus.active).cards.select do |candidate|
+        identity = candidate.fetch("identity")
+        others.include?(identity["archetype_id"]) && identity["at_code"] == card.dig("identity", "at_code")
+      end
     end
 
     def cards
