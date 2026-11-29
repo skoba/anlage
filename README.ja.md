@@ -69,7 +69,12 @@ Anlage（原基）は、すべての EHR の原基になることを目指す。
   [`spec/requests/record_versions_spec.rb`](spec/requests/record_versions_spec.rb)、
   [`spec/requests/record_delete_spec.rb`](spec/requests/record_delete_spec.rb)）
 - **パスカード検索とクエリビルダー**: 項目を言葉で探し、表示する項目と条件を選ぶと AQL が組まれ、検査を通してから実行される
-  （[`docs/design/s2-query-builder-plan.md`](docs/design/s2-query-builder-plan.md)）
+  （[`docs/design/s2-query-builder-plan.md`](docs/design/s2-query-builder-plan.md)）。並べ替え（数値・文字列・日時）。
+  運用する人がオンにしたときだけ、日本語の問いから選択を作る「文で問う」（LLM。既定はオフ。[`docs/nl-query.ja.md`](docs/nl-query.ja.md)）
+- **患者の画面**: プロブレムリスト、経過（数量の折れ線と表）、検査結果（分析名を行、日付を列にした表とグラフ）、依頼と紹介状
+  （[`spec/system/patient_chart_spec.rb`](spec/system/patient_chart_spec.rb)）
+- **画面の定義（定義の組）**: 患者の画面の部品の並びを YAML の定義で決める。rake で検査・登録・動かす・戻す、`?preview=` で下書きを試しに表示、
+  `ANLAGE_DEFINITION_BUNDLE` で使う組を選ぶ。`/definitions` は読むだけ。手引き: [`docs/definitions/README.ja.md`](docs/definitions/README.ja.md)
 
 できないこと・気を付けることは [`docs/known-limitations.md`](docs/known-limitations.md)（**認証が無い**ので、実在の患者のデータを入れない）。
 
@@ -156,17 +161,16 @@ Anlage には利用者の登録とログインが無い。環境変数で利用�
 
 ## Current focus
 
-（2026-11-27 更新。公開 v0.2.0 のリリースの PR）
+（2026-11-29 更新。v0.3.0 のリリースの PR）
 
-- **v0.2.0**: 患者（EHR）とカルテ記録の修正・削除・記録の中身、クエリビルダー（版をまたいで引く）、パスカード検索の別名表、
-  任意の Basic 認証、Docker と初期データ（架空の患者 9 人・84 件）、Postman のコレクション。変更の一覧は [`CHANGELOG.md`](CHANGELOG.md)
-- 受け入れ: 台本 [`docs/demo/acceptance-v0.2.0.md`](docs/demo/acceptance-v0.2.0.md) を人間が画面で通した（2026-11-27）。
-  指摘の 3 点（記録の中身、EHR ID を写す、Postman）を入れたあと、変わる行をまっさらな Docker で通し直した
-  （[`docs/reports/acceptance-v0.2.0-log.md`](docs/reports/acceptance-v0.2.0-log.md) R3・R4）
-- 依存: openehr 2.6.1／openehr-rails 0.12.0、Ruby 4.0.10
+- **v0.3.0**: 患者の画面（プロブレムリスト・経過・検査結果・依頼と紹介状）、画面の定義（定義の組。検査・登録・試しの表示・`/definitions`）、
+  クエリビルダーの並べ替えと「文で問う」（既定はオフ）、記録の FHIR の読み出し（Observation・Condition）。変更の一覧は [`CHANGELOG.md`](CHANGELOG.md)
+- 受け入れ: 台本 [`docs/demo/acceptance-v0.3.0.md`](docs/demo/acceptance-v0.3.0.md)。まっさらな Docker で通した記録は
+  [`docs/reports/acceptance-v0.3.0-log.md`](docs/reports/acceptance-v0.3.0-log.md)
+- 依存: openehr 2.9.0／openehr-rails 0.15.0、Ruby 4.0.10
 - できないこと: [`docs/known-limitations.md`](docs/known-limitations.md)（**認証と認可が無い**。実在の患者のデータを入れない）
-- **次**: good first issue の起票（`docs/reports/v0.2.0-prep-log.md` の候補 G1〜G7）。患者 ID から EHR を引く入口と、
-  問いを入れた AQL の画面（openehr-rails の次の版）が出たら、「この患者の記録を AQL で引く」リンクを足す
+- **次**: openehr 2.10.0 以降と openehr-rails の次の版への版上げのあと、記録の時刻を配備先の時刻帯で書く
+  （[`docs/design/record-time-zone-plan.md`](docs/design/record-time-zone-plan.md)）。2 つめの定義の組、ロジックの定義の有効化
 
 ## 進行の追い方
 

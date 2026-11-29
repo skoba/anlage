@@ -33,15 +33,23 @@ Each item is backed by specs in `spec/` (CI runs them on every push).
   `jp_referral`). Template detail, version history and diffs between versions.
 - **Patients (EHR) and records.** Create a patient (an EHR), select it, and records are saved into its EHR. Records can be
   amended (openEHR versions), logically deleted, and read back in the form's layout.
+- **Patient screen.** A patient's problem list, trends of quantities (line charts and tables), lab results as a table of
+  analytes by date (with charts), and orders and referral letters, drawn as server-side SVG. A link opens the AQL console
+  with a query for that patient's records.
+- **Screen definitions.** The patient screen is laid out from a screen definition (YAML). An operator can register a bundle of
+  definitions with rake (checked against the registered templates first), try a draft on a patient's screen (`?preview=`),
+  activate or restore a version, and choose the bundle with `ANLAGE_DEFINITION_BUNDLE`. `/definitions` shows bundles, check
+  results, the transition diagram and diffs (read-only). Guide: [`docs/definitions/README.md`](docs/definitions/README.md).
 - **AQL.** An AQL console (from openehr-rails) over the RM graph, and a **query builder**: find an item by words, add it to the
-  columns or conditions, and an AQL query is assembled, linted against the registered templates, and run. It can also query
-  across archetype versions where a reviewed mapping exists.
+  columns or conditions, and an AQL query is assembled, linted against the registered templates, and run. Results can be
+  sorted (numbers, text, date-times). It can also query across archetype versions where a reviewed mapping exists, and,
+  when an operator turns it on, start from a question in plain Japanese (an LLM; off by default, see below).
 - **Path cards (semantic index).** Every node of a registered template becomes a searchable card; search by Japanese clinical
   words, with a reviewed alias table.
 - **FHIR.** StructureDefinition profiles generated from each registered template (`/fhir/r5/StructureDefinition/:id`), and the
   openehr-rails CapabilityStatement. Records are read as FHIR Observation and Condition resources (`/openehr/fhir/Observation`,
   `/openehr/fhir/Condition`, searchable by `subject`); what the facade fills in itself is known limitation 24.
-- **openEHR REST.** EHR, COMPOSITION and AQL endpoints from openehr-rails (`/openehr/v1`), with a Postman collection in
+- **openEHR REST.** EHR, COMPOSITION (with its context and category) and AQL endpoints from openehr-rails (`/openehr/v1`), with a Postman collection in
   [`docs/demo/postman/`](docs/demo/postman/).
 
 What it cannot do, and what to watch out for: [`docs/known-limitations.md`](docs/known-limitations.md) (in Japanese).
@@ -111,8 +119,9 @@ The user interface is in Japanese only (known limitation 5).
 
 ## Status
 
-- Released: [v0.2.0](https://github.com/skoba/anlage/releases/tag/v0.2.0) (2026-11-27). Changes: [`CHANGELOG.md`](CHANGELOG.md)
-- Dependencies: openehr 2.6.1, openehr-rails 0.12.0, Ruby 4.0.10
+- Released: [v0.3.0](https://github.com/skoba/anlage/releases/tag/v0.3.0) (2026-11-29). Changes: [`CHANGELOG.md`](CHANGELOG.md).
+  Acceptance script: [`docs/demo/acceptance-v0.3.0.md`](docs/demo/acceptance-v0.3.0.md) (in Japanese)
+- Dependencies: openehr 2.9.0, openehr-rails 0.15.0, Ruby 4.0.10
 - Good first issues: [label `good first issue`](https://github.com/skoba/anlage/labels/good%20first%20issue)
 - Progress logs and design documents (in Japanese): [`docs/reports/`](docs/reports/), [`docs/design/`](docs/design/)
 
