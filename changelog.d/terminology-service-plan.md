@@ -1,0 +1,1 @@
+- Docs: 病名登録のための簡易の用語サービスの計画書（`docs/design/terminology-service-plan.md`。計画だけで、実装は無い）と、決めてほしい点のゲート報告（`docs/reports/terminology-service-gate.md`）（Refs R-20261129-9）。利用者に見える変更ではない（文書）
