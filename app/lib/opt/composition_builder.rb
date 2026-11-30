@@ -429,16 +429,11 @@ module Opt
     end
 
     # ISO 部分精度の文字列をそのまま DvDateTime に載せる（skoba/anlage#35）。存在しない精度
-    # （午前 0 時・秒・タイムゾーン）を付けない。
-    # openehr-ruby 2.4.3 の ISO8601DateTime は `T` と時（hh）を必須にし、日付のみ
-    # （YYYY-MM-DD）を拒否する（skoba/openehr-ruby#59）。日付のみは Opt::FormValidator で
-    # 形式検証済みなので、gem の検証を通る時刻付きの値で構築してから @value を差し替える
-    # 暫定。撤去条件: openehr-ruby#59 の解消版へ bump した時点で DvDateTime.new(value:) に戻す。
+    # （午前 0 時・秒・タイムゾーン）を付けない。月まで（2025-10）・年まで（2025）・日付だけも、
+    # openehr 2.12.0 の DvDateTime はそのまま受ける。`T00` を付けて作ってから差し替える暫定
+    # （openehr-ruby#59 の回避）は、月まで・年までで `2025-10T00` を gem が断るので外した（skoba/anlage#344）
     def dv_date_time_partial(value)
-      klass = OpenEHR::RM::DataTypes::Quantity::DateTime::DvDateTime
-      return klass.new(value: value) if value.include?("T")
-
-      klass.new(value: "#{value}T00").tap { |dv| dv.instance_variable_set(:@value, value) }
+      OpenEHR::RM::DataTypes::Quantity::DateTime::DvDateTime.new(value: value)
     end
   end
 end
