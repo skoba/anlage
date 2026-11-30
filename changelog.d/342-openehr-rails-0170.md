@@ -1,0 +1,4 @@
+- openehr-rails を 0.16.0 から 0.17.0 に上げた（#342、R-20261130-3 の 2）。利用者に見える変更: あり（`/openehr/v1` の API）
+  - context に other_context を持つ記録の commit（POST・PUT）は、0.16.0 の 422 ではなく 201 で受けて保存し、GET で返す（openehr-rails#141）
+  - AQL のパスで、other_context の中の値を引ける（`c/context/other_context[at0006]/items[…]/value/value` など）
+  - 帳票で保存する記録は、other_context を書かない（変わらない）
