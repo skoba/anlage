@@ -158,9 +158,9 @@
     FROM EHR e CONTAINS COMPOSITION c CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.problem_diagnosis.v1]
     WHERE ev/data[at0001]/items[at0077]/value/value >= "2025-01-01" AND ev/data[at0001]/items[at0077]/value/value < "2026-01-01"
   expected_rows:
-    - ["ProblemList", "糖尿病性腎症", "2025-10-01T00:00:00Z"]
-    - ["ProblemList", "狭心症", "2025-11-01T00:00:00Z"]
-    - ["jp_referral", "狭心症", "2025-11-01T00:00:00Z"]
+    - ["ProblemList", "糖尿病性腎症", "2025-10-01"]
+    - ["ProblemList", "狭心症", "2025-11-01"]
+    - ["jp_referral", "狭心症", "2025-11-01"]
   cards:
     - { archetype_id: openEHR-EHR-EVALUATION.problem_diagnosis.v1, at_code: at0002 }
     - { archetype_id: openEHR-EHR-EVALUATION.problem_diagnosis.v1, at_code: at0077 }
