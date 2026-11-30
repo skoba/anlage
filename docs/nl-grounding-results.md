@@ -21,6 +21,7 @@ Cells that have not been measured say "not measured". The conclusion section wil
 | Primary metric | Row match (the returned rows equal the expected rows). Two value-paraphrase sentences are excluded from the primary numbers (35 sentences × 5 = 175 trials) |
 | Counted separately | Overlooked (an answer that queried only one of the two blood-pressure archetype versions; counted neither as correct nor as incorrect) |
 | Commit | Every model is measured at `a89771c` (openehr 2.9.0, openehr-rails 0.14.1) |
+| Gold a013 | The measurement was done at the version before the values of gold a013 were replaced (the onset dates of its three rows were written as `2025-10-01T00:00:00Z` etc.; after openehr-rails 0.16.0 they are the text written in the record, `2025-10-01` etc.). The measured results are not changed |
 
 ## 2. Results (primary numbers; counts out of 175 trials)
 
