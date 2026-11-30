@@ -728,7 +728,7 @@ gem 本体は改変しない（anlage 内で進め、還流は別途相談・PR�
   部分的な日付の記録が無い（索引の日時の項目 4 つを引いた。値があるのは ProblemList の発症日時の 13 件で、どれも
   `2015-03-01T00:00:00Z` の形の 20 文字。ほかの 3 つの項目は、値が 1 件も無い）
 
-## 33. other_context の空の `items` が、REST の読み出しで落ちる（openehr-rails 0.17.0）
+## 34. other_context の空の `items` が、REST の読み出しで落ちる（openehr-rails 0.17.0）
 
 - 観察（2026-11-30、`skoba/anlage#342`）: `/openehr/v1` に、context の other_context を `{"_type":"ITEM_TREE","archetype_node_id":"at0006","name":{…"Tree"},"items":[]}`
   （ProblemList.opt の other_context）で commit すると、201 で受ける。GET で返る other_context には `items` が無い（空の配列が落ちる）。
