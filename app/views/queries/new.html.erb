@@ -86,8 +86,8 @@
         <% end %>
       </ul>
       <label><%= check_box_tag "template_id", "1", @template_id, id: "template_id" %> テンプレートも表示する</label>
-      <%# 引く記録を、テンプレートで絞る（skoba/anlage#330）。選択肢が 1 つしか無いときは出さない（選ばれているときは、外せるように出す） %>
-      <% if @template_choices.size > 1 || @templates.any? %>
+      <%# 引く記録を、テンプレートで絞る（skoba/anlage#330）。選択肢が 1 つでも出す（索引に無いテンプレートの記録があると、1 つに絞っても行が変わる） %>
+      <% if @template_choices.any? %>
         <fieldset id="query_templates">
           <legend>引く記録のテンプレート</legend>
           <% @template_choices.each do |template| %>

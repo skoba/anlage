@@ -379,17 +379,24 @@ RSpec.describe "クエリビルダー", type: :request do
       expect(texts("#query_result p")).to eq([ "18 行" ])
     end
 
-    it "選択肢が 1 つしか無いアーキタイプでは、欄を出さない（絞っても変わらない）" do
+    # 選択肢が 1 つでも、欄を出す（計画書 8.2 のイ、R-20261130-1）。索引に無いテンプレートの記録があると、1 つに絞っても行が変わる
+    it "選択肢が 1 つしか無いアーキタイプでも、欄を出す" do
       bmi = QueryBuilder::Corpus.active.cards.find { |card| card.dig("identity", "template_id") == "bmi_calculation" }
       get "/queries/new", params: { columns: [ QueryBuilder::Corpus.ref(bmi) ] }
 
-      expect(doc.at_css("#query_aql pre")).to be_present
-      expect(doc.at_css("#query_templates")).to be_nil
+      expect(filter_boxes.map { _1["value"] }).to eq([ "bmi_calculation" ])
     end
 
-    it "索引にテンプレートが 1 つしか無いあいだ（紹介状のテンプレートを登録する前）は、欄を出さない" do
+    it "索引にテンプレートが 1 つしか無いあいだ（紹介状のテンプレートを登録する前）も、欄が出て、絞れる（18 行が 13 行）" do
       Template.find_by!(template_id: "jp_referral").destroy!
-      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ] }
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ], templates: [ "ProblemList" ], run: "実行" }
+
+      expect(filter_boxes.map { _1["value"] }).to eq([ "ProblemList" ])
+      expect(texts("#query_result p")).to eq([ "13 行" ])
+    end
+
+    it "項目を選ぶ前は、欄を出さない（選択肢が無い）" do
+      get "/queries/new"
 
       expect(doc.at_css("#query_templates")).to be_nil
     end

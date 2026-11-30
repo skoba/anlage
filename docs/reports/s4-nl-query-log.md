@@ -729,3 +729,38 @@ expected: nil
 - 実ブラウザで、欄のチェックを入れて「AQL を組む」「実行」を押す操作（request spec は、URL のパラメータで確かめている。
   欄は、いまの GET のフォームの中のチェックボックスなので、ほかの欄と同じに送られる見込み。推論）
 - 記録に `archetype_details/template_id` が無い COMPOSITION があるときの動き（計画書の 2 節の「まだ確かめていないこと」のまま）
+
+## R13 テンプレートで絞る欄を、選択肢が 1 つでも出す（2026-11-30。`skoba/anlage#330`。R-20261130-1）
+
+計画書（`docs/design/s2-template-filter-plan.md`）の 8.2 は、イに決まった。枝に main（`4ed01c6`）を取り込んでから直した。
+
+### 自己承認した判断
+
+- 項目を選ぶ前（選択肢が無いとき）は、欄を出さない。空の欄を出しても、選べるものが無いため。spec で留めた
+- 裁定に無い判断は、足していない。選択肢は、これまでどおり索引から。登録されていないテンプレートの記録があることは、
+  画面に出していない（計画書の 8.4 に、分かっている限界として書いた）
+
+### Red（実行して失敗を確かめた）
+
+`bundle exec rspec spec/requests/queries_spec.rb -e "テンプレートで絞る"` → 7 examples, 1 failure。
+
+```
+1) クエリビルダー テンプレートで絞る 選択肢が 1 つしか無いアーキタイプでも、欄を出す
+   Failure/Error: expect(filter_boxes.map { _1["value"] }).to eq([ "bmi_calculation" ])
+     expected: ["bmi_calculation"]
+          got: []
+```
+
+足した 3 例のうち、Red になったのは、この 1 例。残りの 2 例は、はじめから通る（留めるための例）:
+「索引にテンプレートが 1 つしか無いあいだも、欄が出て、絞れる（18 行が 13 行）」は、URL で選んでいるので、前の実装でも欄が出る。
+「項目を選ぶ前は、欄を出さない」は、前の実装でも出ない。
+
+### Green
+
+`app/views/queries/new.html.erb` の欄を出す条件を、`@template_choices.size > 1 || @templates.any?` から
+`@template_choices.any?` にした（URL で選ばれている ID は `@template_choices` に入るので、外せることは変わらない）。
+
+
+`spec/lib/query_builder`・`spec/requests/queries_spec.rb`・`spec/requests/queries_nl_spec.rb`・`spec/lib/nl_query`・
+`spec/system/demo_query_builder_spec.rb`・`spec/system/demo_nl_query_spec.rb`・`spec/docs` → 232 examples, 0 failures。
+`bin/rubocop app spec/requests/queries_spec.rb` → no offenses。
