@@ -14,9 +14,11 @@ class QueriesController < ApplicationController
     @nl_started = @nl_question.present?
     return if @columns.empty?
 
+    @template_choices = template_choices
+
     @run = QueryBuilder::Runner.call(columns: @columns, conditions: grouped_selections,
                                      template_id: @template_id, execute: params[:run].present?,
-                                     across_versions: @across_versions, corpus: @corpus, order: @order)
+                                     across_versions: @across_versions, corpus: @corpus, order: @order, templates: @templates)
     # 文で問うから来たとき（nl がある）は、いまの選択の説明を出す。説明は選択とカードの文言と、組んだ AQL から組む（LLM は書かない）
     @explanation = explanation if @nl_started && @run.error.nil?
   end
@@ -48,6 +50,8 @@ class QueriesController < ApplicationController
     @conditions = condition_params.filter_map { |entry| build_condition(entry) }
     # 出所の列。以前の URL（composition_name=1）も同じ列として受ける（skoba/anlage#183）
     @template_id = params[:template_id].present? || params[:composition_name].present?
+    # 引く記録のテンプレート（docs/design/s2-template-filter-plan.md 4.2、skoba/anlage#330）。無ければ、テンプレートを問わない
+    @templates = Array(params[:templates]).map { |template| template.to_s.strip }.reject(&:empty?).uniq
     # 版をまたいで引く（docs/design/s2-cross-version-plan.md 5 節）
     @across_versions = params[:across_versions].present?
     # 並べ替え（skoba/anlage#242）。索引に無い項目は外す（数えない）
@@ -70,8 +74,19 @@ class QueriesController < ApplicationController
 
   def explanation
     NlQuery::Explanation.build({ columns: @columns, conditions: grouped_selections, order: @order,
-                               template_id: @template_id, across_versions: @across_versions },
+                               template_id: @template_id, across_versions: @across_versions, templates: @templates },
                              queries: @run.queries, corpus: @corpus)
+  end
+
+  # 「引く記録のテンプレート」の選択肢: 選んだ項目の ENTRY のアーキタイプ（版をまたぐときは、対応のある版も）のカードを持つ、
+  # active のテンプレート。URL で選ばれているものは、索引に無くても並べる（外せるように）
+  def template_choices
+    cards = @columns + @conditions.map(&:card)
+    archetype_ids = cards.flat_map do |card|
+      [ QueryBuilder::Builder.entry_archetype_id(card), *(QueryBuilder::VersionMappings.default.archetype_ids(card) if @across_versions) ]
+    end.compact.uniq
+    indexed = @corpus.cards.select { |card| archetype_ids.any? { |id| card.dig("identity", "path").to_s.include?("[#{id}]") } }
+    indexed.map { |card| card.dig("identity", "template_id") }.uniq | @templates
   end
 
   def column_refs

@@ -167,4 +167,46 @@ RSpec.describe QueryBuilder::Runner do
       expect(earlier <=> later).to eq(-1)
     end
   end
+
+  # 引く記録を、テンプレートで絞る（docs/design/s2-template-filter-plan.md、skoba/anlage#330）
+  describe "テンプレートで絞る" do
+    # demo_initial では、紹介状（jp_referral）の記録はあるが、テンプレートは登録されていない（壇上で登録する）。ここで登録して、索引に入れる
+    before do
+      template = Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/jp_referral.opt").read)
+      template.pathcards = Opt::PathcardExtractor.call(template).cards
+      template.save!
+    end
+
+    let(:diagnosis) { card(QB_PD_E, "at0002") }
+
+    def template_counts(**selection)
+      run = described_class.call(columns: [ diagnosis ], template_id: true, **selection)
+      expect(run.error).to be_nil
+      expect(run.lint).to be_ok
+      run.rows.map(&:first).tally
+    end
+
+    it "絞らなければ ProblemList 13 行と紹介状 5 行。ProblemList だけに絞ると 13 行、紹介状だけなら 5 行、両方なら 18 行" do
+      expect(template_counts).to eq("ProblemList" => 13, "jp_referral" => 5)
+      expect(template_counts(templates: [ "ProblemList" ])).to eq("ProblemList" => 13)
+      expect(template_counts(templates: [ "jp_referral" ])).to eq("jp_referral" => 5)
+      expect(template_counts(templates: %w[ProblemList jp_referral])).to eq("ProblemList" => 13, "jp_referral" => 5)
+    end
+
+    it "索引に無いテンプレートの ID は、組まない。理由を error に持つ（黙って、絞らない AQL にしない）" do
+      run = described_class.call(columns: [ diagnosis ], templates: [ "ProblemList", "no_such_template" ])
+
+      expect(run.queries).to be_empty
+      expect(run.error).to eq("索引に無いテンプレートでは絞れない（no_such_template）")
+      expect(run).not_to be_executed
+    end
+
+    it "版をまたいで引くとき、版ごとの AQL に入る" do
+      run = described_class.call(columns: [ card(QB_BP_O, "at0004") ], across_versions: true, execute: false,
+                                 templates: [ "CardiologyEncounter" ])
+
+      expect(run.queries.size).to eq(2)
+      expect(run.queries.map(&:aql)).to all(include('WHERE c/archetype_details/template_id/value MATCHES {"CardiologyEncounter"}'))
+    end
+  end
 end

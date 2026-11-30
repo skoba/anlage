@@ -342,4 +342,71 @@ RSpec.describe "クエリビルダー", type: :request do
       expect(doc.at_css("#query_result")).to be_present
     end
   end
+
+  # 引く記録を、テンプレートで絞る（docs/design/s2-template-filter-plan.md 4.2、skoba/anlage#330）。文言は語彙表の写し
+  describe "テンプレートで絞る" do
+    # demo_initial では、紹介状（jp_referral）の記録はあるが、テンプレートは登録されていない（壇上で登録する）。ここで登録して、索引に入れる
+    before do
+      template = Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/jp_referral.opt").read)
+      template.pathcards = Opt::PathcardExtractor.call(template).cards
+      template.save!
+    end
+
+    def filter_boxes = doc.css("#query_templates input[type=checkbox][name='templates[]']")
+
+    it "同じアーキタイプがいくつものテンプレートにあるとき、「引く記録のテンプレート」の欄が出る。はじめは、どれも選ばれていない" do
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ] }
+
+      expect(doc.at_css("#query_templates legend").text.strip).to eq("引く記録のテンプレート")
+      expect(filter_boxes.map { _1["value"] }).to match_array(%w[ProblemList jp_referral])
+      expect(filter_boxes.map { _1["checked"] }).to all(be_nil)
+      expect(texts("#query_templates p")).to eq([ "選ばなければ、テンプレートを問わずに引きます。" ])
+      expect(doc.at_css("#query_aql pre").text).not_to include("WHERE")
+    end
+
+    it "選ぶと、AQL の WHERE に入り、結果がそのテンプレートの記録だけになる。選んだ状態は、欄に残る" do
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ], template_id: "1", templates: [ "jp_referral" ], run: "実行" }
+
+      expect(doc.at_css("#query_aql pre").text).to end_with('WHERE c/archetype_details/template_id/value MATCHES {"jp_referral"}')
+      expect(texts("#query_result p")).to eq([ "5 行" ])
+      expect(doc.css("#query_result tbody tr td:first-child").map { _1.text.strip }.uniq).to eq([ "jp_referral" ])
+      expect(filter_boxes.select { _1["checked"] }.map { _1["value"] }).to eq([ "jp_referral" ])
+    end
+
+    it "選ばない URL（いままでの URL）は、いままでと同じ結果（18 行）" do
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ], run: "実行" }
+
+      expect(texts("#query_result p")).to eq([ "18 行" ])
+    end
+
+    # 選択肢が 1 つでも、欄を出す（計画書 8.2 のイ、R-20261130-1）。索引に無いテンプレートの記録があると、1 つに絞っても行が変わる
+    it "選択肢が 1 つしか無いアーキタイプでも、欄を出す" do
+      bmi = QueryBuilder::Corpus.active.cards.find { |card| card.dig("identity", "template_id") == "bmi_calculation" }
+      get "/queries/new", params: { columns: [ QueryBuilder::Corpus.ref(bmi) ] }
+
+      expect(filter_boxes.map { _1["value"] }).to eq([ "bmi_calculation" ])
+    end
+
+    it "索引にテンプレートが 1 つしか無いあいだ（紹介状のテンプレートを登録する前）も、欄が出て、絞れる（18 行が 13 行）" do
+      Template.find_by!(template_id: "jp_referral").destroy!
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ], templates: [ "ProblemList" ], run: "実行" }
+
+      expect(filter_boxes.map { _1["value"] }).to eq([ "ProblemList" ])
+      expect(texts("#query_result p")).to eq([ "13 行" ])
+    end
+
+    it "項目を選ぶ前は、欄を出さない（選択肢が無い）" do
+      get "/queries/new"
+
+      expect(doc.at_css("#query_templates")).to be_nil
+    end
+
+    it "索引に無いテンプレートの ID が URL にあるときは、実行せず、理由を出す。欄に残るので、外せる" do
+      get "/queries/new", params: { columns: [ QB_DIAGNOSIS ], templates: [ "no_such_template" ], run: "実行" }
+
+      expect(response.body).to include("実行しませんでした: 索引に無いテンプレートでは絞れない（no_such_template）")
+      expect(doc.at_css("#query_result")).to be_nil
+      expect(filter_boxes.select { _1["checked"] }.map { _1["value"] }).to eq([ "no_such_template" ])
+    end
+  end
 end

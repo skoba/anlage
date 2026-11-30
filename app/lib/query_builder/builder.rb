@@ -7,6 +7,8 @@ module QueryBuilder
   #                       範囲の外         { card:, operator: "OUTSIDE", value: { low:, high: } }（数値だけ）
   #                       どちらかを満たす { any: [条件, 条件, …] }（2 つ以上。入れ子にしない）
   #   template_id:      真なら先頭に c/archetype_details/template_id/value（出所のテンプレート。skoba/anlage#183）
+  #   templates:        引く記録のテンプレートの ID の配列（skoba/anlage#330）。空・nil なら絞らない（テンプレートを問わない）。
+  #                     あるときは、WHERE の先頭に c/archetype_details/template_id/value MATCHES {…} を足す（ほかの条件と AND）
   #   order:            並べ替え { card:, direction: :asc／:desc }（skoba/anlage#242）。数値は magnitude、文字列は value の順、
   #                     日時は日時そのものの順（openehr 2.9.0 から。それより前は、月末で順が逆になることがあった）
   class Builder
@@ -31,8 +33,8 @@ module QueryBuilder
 
     DIRECTIONS = { "asc" => "ASC", "desc" => "DESC" }.freeze
 
-    def self.build(columns:, conditions: [], template_id: false, order: nil)
-      new(columns, conditions, template_id, order).build
+    def self.build(columns:, conditions: [], template_id: false, order: nil, templates: nil)
+      new(columns, conditions, template_id, order, templates).build
     end
 
     # カードの型 → 条件の種類（:number／:code／:date／:text）
@@ -45,11 +47,17 @@ module QueryBuilder
       :text
     end
 
+    # カードの項目を持つ ENTRY のアーキタイプ ID（FROM に書くもの）。パスに ENTRY が無ければ nil
+    def self.entry_archetype_id(card)
+      card.dig("identity", "path").to_s.split("/").filter_map { |segment| segment[/\[(.+)\]\z/, 1] }.reverse.find { |id| id.match?(ENTRY_PREDICATE) }
+    end
+
     def self.code_list(card)
       Array(card.dig("constraints", "value", "code_list"))
     end
 
-    def initialize(columns, conditions, template_id, order = nil)
+    def initialize(columns, conditions, template_id, order = nil, templates = nil)
+      @templates = Array(templates).map { |template| template.to_s.strip }.reject(&:empty?).uniq
       @columns = Array(columns)
       @conditions = Array(conditions)
       @template_id = template_id
@@ -72,7 +80,8 @@ module QueryBuilder
       select.unshift(TEMPLATE_ID_PATH) if @template_id
       lines = [ "SELECT #{select.join(', ')}",
                 "FROM EHR e CONTAINS COMPOSITION c CONTAINS #{entry.rm_type} #{entry.variable}[#{entry.archetype_id}]" ]
-      where = @conditions.flat_map { |condition| group?(condition) ? [ any(condition) ] : clauses(condition) }
+      where = @templates.any? ? [ "#{TEMPLATE_ID_PATH} MATCHES {#{@templates.map { |template| quote(template) }.join(', ')}}" ] : []
+      where += @conditions.flat_map { |condition| group?(condition) ? [ any(condition) ] : clauses(condition) }
       lines << "WHERE #{where.join(' AND ')}" if where.any?
       lines << order_by if @order
       lines.join("\n")
