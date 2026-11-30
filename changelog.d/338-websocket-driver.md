@@ -1,0 +1,1 @@
+- websocket-driver を 0.8.2 から 0.9.1 に上げた（websocket-extensions は 0.1.5 から 0.3.0。0.9.1 が `>= 0.2.0` を要る）。勧告 GHSA-pf93-24xc-xgxc（細工したクライアントのメッセージで、メッセージの破損とサービスの停止。Critical）の直し（#338、R-20261130-3 の 1）。利用者に見える変更: なし（Action Cable の下の gem。Anlage は直接は使っていない）
