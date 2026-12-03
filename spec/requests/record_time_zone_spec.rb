@@ -1,0 +1,30 @@
+require "rails_helper"
+
+# 記録の時刻を、配備先の時刻帯つきで書く（skoba/anlage#346。計画 docs/design/record-time-zone-plan.md、R-20261129-1）。
+# 時刻帯は設定 ANLAGE_TIME_ZONE（既定は Asia/Tokyo）で、config.time_zone に入る。
+RSpec.describe "記録の時刻の時刻帯", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
+  before { select_patient }
+
+  let!(:template) { Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/CardiologyEncounter.opt").read).tap(&:save!) }
+
+  def save_record(at:)
+    travel_to(Time.iso8601(at)) do
+      post "/compositions/#{template.template_id}", params: { values: { "blood_pressure_at0004" => "148", "blood_pressure_at0005" => "86" } }
+    end
+    expect(response).to have_http_status(:redirect)
+    Composition.order(:id).last
+  end
+
+  it "既定の時刻帯は Asia/Tokyo" do
+    expect(Time.zone.name).to eq("Asia/Tokyo")
+  end
+
+  it "帳票から保存した記録の、イベントの時刻と履歴の起点が、時刻帯のオフセットつきで書かれる" do
+    observation = save_record(at: "2026-11-25T03:00:00Z").rm_composition.dig("content", 0)
+
+    expect(observation.dig("data", "events", 0, "time", "value")).to eq("2026-11-25T12:00:00+09:00")
+    expect(observation.dig("data", "origin", "value")).to eq("2026-11-25T12:00:00+09:00")
+  end
+end

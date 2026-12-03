@@ -39,7 +39,9 @@ module Anlage
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # 記録の時刻を書く時刻帯（skoba/anlage#346、docs/design/record-time-zone-plan.md 2 節の案 A、R-20261129-1）。
+    # 配備ごとに ANLAGE_TIME_ZONE で変える（例: UTC、Europe/Berlin）。既定は Asia/Tokyo
+    config.time_zone = ENV["ANLAGE_TIME_ZONE"].presence || "Asia/Tokyo"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
