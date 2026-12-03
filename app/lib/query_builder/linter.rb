@@ -245,7 +245,13 @@ module QueryBuilder
       end
     end
 
+    # 年まで（4 桁の年）は、Time.iso8601 と Date.iso8601 では読めないが、エンジンは条件の値として受ける
+    # （docs/reports/partial-date-gate.md 2 節、skoba/anlage#339）
+    YEAR_ONLY = /\A\d{4}\z/
+
     def iso8601?(value)
+      return true if value.match?(YEAR_ONLY)
+
       Time.iso8601(value)
       true
     rescue ArgumentError

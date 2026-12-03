@@ -182,6 +182,32 @@ RSpec.describe QueryBuilder::Linter do
         expect(good.findings).to be_empty
       end
 
+      # エンジンは、年までの値（"2025"）を条件の値として受ける（docs/reports/partial-date-gate.md 2 節、skoba/anlage#339）
+      it "DV_DATE_TIME の value/value に、年まで・月まで・日付だけの値は通る" do
+        %w[2025 2025-10 2025-10-01].each do |bound|
+          lint = lint(<<~AQL)
+            SELECT ev/data[at0001]/items[at0003]/value/value
+            FROM EHR e CONTAINS COMPOSITION c CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.problem_diagnosis.v1]
+            WHERE ev/data[at0001]/items[at0003]/value/value >= "#{bound}"
+          AQL
+
+          expect(lint.findings).to be_empty, "#{bound}: #{lint.findings.map(&:message)}"
+        end
+      end
+
+      it "年の形でない値（桁が足りない、数字でない）は、これまでどおり error（型）" do
+        %w[25 20x5 2025年].each do |bound|
+          lint = lint(<<~AQL)
+            SELECT ev/data[at0001]/items[at0003]/value/value
+            FROM EHR e CONTAINS COMPOSITION c CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.problem_diagnosis.v1]
+            WHERE ev/data[at0001]/items[at0003]/value/value >= "#{bound}"
+          AQL
+
+          expect(lint.findings.map { |finding| [ finding.severity, finding.code ] }).to eq([ [ :error, :type ] ]), bound
+          expect(lint.findings.first.message).to include("ISO 8601", %("#{bound}" は読めない))
+        end
+      end
+
       it "DV_TEXT の value/value と数値リテラルの比較は error（型）" do
         lint = lint(<<~AQL)
           SELECT i/activities[at0001]/description[at0009]/items[at0062]/value/value
