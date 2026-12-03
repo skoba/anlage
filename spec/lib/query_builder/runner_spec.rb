@@ -159,6 +159,18 @@ RSpec.describe QueryBuilder::Runner do
       expect(descending.rows.map(&:last)).to eq(%w[2025-11-01 2025-11-01 2025-10-01])
     end
 
+    # 年までの値で期間を書ける（skoba/anlage#339）。エンジンは、年までの値を、その年の値すべてと「同じ」として比べる
+    it "期間の条件に、年までの値（2025 〜 2026）を入れると、実行され、発症が 2025 年の 3 行に当たる" do
+      diagnosis = card("openEHR-EHR-EVALUATION.problem_diagnosis.v1", "at0002")
+      onset = card("openEHR-EHR-EVALUATION.problem_diagnosis.v1", "at0077")
+      range = { card: onset, operator: "BETWEEN", value: { from: "2025", to: "2026" } }
+      run = described_class.call(columns: [ diagnosis, onset ], conditions: [ range ], order: { card: onset, direction: :asc })
+
+      expect(run.lint.findings).to be_empty
+      expect(run).to be_executed
+      expect(run.rows.map(&:last)).to eq(%w[2025-10-01 2025-11-01 2025-11-01])
+    end
+
     # 既知の制限 20（openehr 2.6.1 では、月末で順が逆になった）が戻らないことの pin。エンジンは、この比較で並べる
     it "日時そのものの比較は、月末をまたいでも正しい（1 月 31 日の昼は、2 月 1 日の 0 時より前）" do
       earlier = OpenEHR::RM::DataTypes::Quantity::DateTime::DvDateTime.new(value: "2026-01-31T12:00:00Z")
