@@ -77,6 +77,9 @@ RSpec.describe "demo:reset" do
       expect(times).to all(be_present)
       expect(times.minmax).to eq([ Time.zone.parse("2026-01-15T00:00:00Z"), Time.zone.parse("2026-10-15T00:00:00Z") ])
       expect(times.map { _1.in_time_zone("Asia/Tokyo").hour }.uniq).to eq([ 9 ])
+      # 書いた文字（+09:00 つき）のまま残る。時刻帯の設定を変えて読んでも変わらない（skoba/anlage#346）
+      written = Time.use_zone("UTC") { rm_compositions.map { _1.to_canonical_hash.dig("context", "start_time", "value") } }
+      expect(written).to all(end_with("T09:00:00+09:00"))
 
       rows = OpenehrRails::Aql::Executor.execute(<<~AQL).rows
         SELECT c/context/start_time/value, o/data[at0001]/events[at0006]/time/value

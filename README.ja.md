@@ -144,6 +144,14 @@ FHIR（CapabilityStatement、StructureDefinition、Observation の検索と 1 �
 
 認証はコレクションの Basic 認証 1 か所で、各要求はそれを引き継ぐ。FHIR の facade が記録に無い値を置くところ（Condition の clinicalStatus など）は[既知の制限](docs/known-limitations.md) 24。
 
+#### 時刻帯
+
+記録の時刻（イベントの時刻と、記録の開始時刻）は、配備先の時刻帯のオフセットつきで書く。患者の画面の日付も、同じ時刻帯で出す。
+時刻帯は、環境変数 `ANLAGE_TIME_ZONE`（Rails の時刻帯の名前。`UTC`、`Europe/Berlin` など。既定は `Asia/Tokyo`）で決める
+（例: `-e ANLAGE_TIME_ZONE=UTC`）。動いている時刻帯は、患者の画面の「日付の時刻帯」に出る。
+すでに保存した記録は、書いたときのオフセットのまま残る（[既知の制限](docs/known-limitations.md) 25）。
+`docker run --env-file` に渡す環境変数の例は [`config/env.example`](config/env.example)。
+
 #### 任意の Basic 認証
 
 Anlage には利用者の登録とログインが無い。環境変数で利用者名とパスワードを**両方**与えたときだけ、

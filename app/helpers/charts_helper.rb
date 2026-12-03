@@ -22,8 +22,8 @@ module ChartsHelper
         safe_join(coords.map { |cx, cy| content_tag(:circle, nil, cx:, cy:, r: 3, class: "series-point") }),
         axis_label(Opt::QuantityDisplay.format(values.max), CHART_PAD[:left] - 6, CHART_PAD[:top] + 4, "end"),
         axis_label(Opt::QuantityDisplay.format(values.min), CHART_PAD[:left] - 6, CHART_HEIGHT - CHART_PAD[:bottom], "end"),
-        axis_label(recorded_date(points.first.at), CHART_PAD[:left], CHART_HEIGHT - 8, "start"),
-        axis_label(recorded_date(points.last.at), CHART_WIDTH - CHART_PAD[:right], CHART_HEIGHT - 8, "end")
+        axis_label(column_date(points.first), CHART_PAD[:left], CHART_HEIGHT - 8, "start"),
+        axis_label(column_date(points.last), CHART_WIDTH - CHART_PAD[:right], CHART_HEIGHT - 8, "end")
       ])
     end
   end

@@ -158,7 +158,7 @@ RSpec.describe "OBSERVATION を含む記録は、時間がたっても修正で�
 
     amended = Composition.order(:id).last
     expect(amended.uid).to eq(original.uid)
-    expect(event_time(amended)).to eq("2026-11-26T01:00:00Z")
+    expect(event_time(amended)).to eq("2026-11-26T10:00:00+09:00")
     expect(Opt::CompositionEditability.editable?(template, amended.rm_composition)).to be(true)
   end
 end

@@ -13,6 +13,26 @@ module Opt
       nil
     end
 
+    # 患者の画面の列（skoba/anlage#346、R-20261129-1）: 分かっているところまでを表し、補わない。
+    # label は列の見出し（月まで・年までの値は、書かれた値のまま。それより細かい値は、Time.zone の日付）。
+    # at は位置（並べ替えとグラフ）で、その値が表す範囲の、いちばん早い時点。時刻帯の無い値と、日までの値は、Time.zone で読む。
+    # 読めない値（時までの値など）と、OBSERVATION の無い記録は nil（呼ぶ側は、記録の開始時刻を使う）
+    Column = Data.define(:at, :label)
+    YEAR_OR_MONTH = /\A(\d{4})(?:-(\d{2}))?\z/
+
+    def column(canonical_hash)
+      value = first_event_time(canonical_hash.fetch("content", []))
+      return unless value
+
+      partial = YEAR_OR_MONTH.match(value)
+      return Column.new(at: Time.zone.local(partial[1].to_i, (partial[2] || 1).to_i), label: value) if partial
+
+      at = Time.zone.iso8601(value)
+      Column.new(at:, label: at.strftime("%Y-%m-%d"))
+    rescue ArgumentError
+      nil
+    end
+
     def first_event_time(items)
       items.each do |item|
         next unless item.is_a?(Hash)

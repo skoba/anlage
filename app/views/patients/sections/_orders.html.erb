@@ -8,7 +8,7 @@
       <tbody>
         <% orders.each do |order| %>
           <tr>
-            <td><%= link_to recorded_date(order.at), chart_record_path(patient, order.record, originals) %></td>
+            <td><%= link_to column_date(order), chart_record_path(patient, order.record, originals) %></td>
             <td><%= order.template_id %></td>
           </tr>
         <% end %>

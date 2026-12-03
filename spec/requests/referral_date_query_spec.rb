@@ -35,7 +35,7 @@ RSpec.describe "紹介日（context/start_time）で引ける", type: :request d
 
     rows = OpenehrRails::Aql::Executor.execute(REFERRAL_DATE_AQL).rows
 
-    expect(rows).to eq([ [ "2026-04-15T00:00:00Z", "2型糖尿病" ] ])
+    expect(rows).to eq([ [ "2026-04-15T09:00:00+09:00", "2型糖尿病" ] ])
   end
 
   it "修正しても紹介日は元の記録の日のまま（同じ uid の新しい版は context を引き継ぐ）" do
@@ -50,7 +50,7 @@ RSpec.describe "紹介日（context/start_time）で引ける", type: :request d
 
     rows = OpenehrRails::Aql::Executor.execute(REFERRAL_DATE_AQL).rows
 
-    expect(rows).to eq([ [ "2026-04-15T00:00:00Z", "本態性高血圧症" ] ])
+    expect(rows).to eq([ [ "2026-04-15T09:00:00+09:00", "本態性高血圧症" ] ])
   end
 
   # 削除の版（lifecycle 523）も同じ uid の新しい版。論理削除の記録は AQL に残る（上流候補 28 項）ので、紹介日も元のまま

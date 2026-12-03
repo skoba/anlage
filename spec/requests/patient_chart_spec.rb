@@ -83,32 +83,42 @@ RSpec.describe "患者の画面の部品", type: :request do
     end
 
     # openehr-rails 0.15.0 から、記録した文字（`2026-03-01`・`2026-03`）がそのまま読み戻る（openehr-rails#121）。
-    # Opt::RecordedTime（Time.iso8601）は日まで・月までの値を読めず nil を返すので、患者の画面は記録の開始時刻（context の start_time）の日の列に出す。
-    # 0.14.1 までは gem が 00:00Z を補って読み戻し、その日（月までの値は 1 日）の列に出ていた（期待値は "2026-03-01"）。既知の制限 23
-    it "イベントの時刻が日までの値の記録は、記録の開始時刻の日の列に出る（openehr-rails 0.15.0 から。既知の制限 23）" do
-      Opt::RmCompositionCommitter.call(lab, { "laboratory_test_result_at0005" => "血液検査", "laboratory_test_analyte_at0024" => "試験項目丁",
-                                              "laboratory_test_analyte_at0001" => "3.5", "laboratory_test_analyte_at0001__units" => "mmol/L" },
+    # 分かっているところまでを表し、補わない（R-20261129-1。skoba/anlage#346 で既知の制限 23 を直した）:
+    # 日までの値はその日の列、月まで・年までの値は、書かれた値のままの列（1 日に寄せない）。
+    # 0.15.0〜0.16.0 のあいだは、Opt::RecordedTime が読めず、記録の開始時刻（context の start_time）の日の列に出ていた
+    def save_lab_at(name, value, event_time)
+      Opt::RmCompositionCommitter.call(lab, { "laboratory_test_result_at0005" => "血液検査", "laboratory_test_analyte_at0024" => name,
+                                              "laboratory_test_analyte_at0001" => value, "laboratory_test_analyte_at0001__units" => "mmol/L" },
                                        ehr:, recorded_at: Time.utc(2026, 3, 9, 1, 0)) do |canonical|
-        canonical["content"].first["data"]["events"].first["time"]["value"] = "2026-03-01"
+        canonical["content"].first["data"]["events"].first["time"]["value"] = event_time
       end
-
-      show("DEMO-02")
-
-      expect(response).to have_http_status(:ok)
-      expect(lab_cells("試験項目丁（mmol/L）")).to eq("2026-03-09" => "3.5")
     end
 
-    it "イベントの時刻が月までの値の記録も保存でき、記録の開始時刻の日の列に出る（openehr-rails 0.15.0 から。既知の制限 23）" do
-      Opt::RmCompositionCommitter.call(lab, { "laboratory_test_result_at0005" => "血液検査", "laboratory_test_analyte_at0024" => "試験項目戊",
-                                              "laboratory_test_analyte_at0001" => "4.5", "laboratory_test_analyte_at0001__units" => "mmol/L" },
-                                       ehr:, recorded_at: Time.utc(2026, 3, 9, 1, 0)) do |canonical|
-        canonical["content"].first["data"]["events"].first["time"]["value"] = "2026-03"
-      end
+    it "イベントの時刻が日までの値の記録は、その日の列に出る" do
+      save_lab_at("試験項目丁", "3.5", "2026-03-01")
 
       show("DEMO-02")
 
       expect(response).to have_http_status(:ok)
-      expect(lab_cells("試験項目戊（mmol/L）")).to eq("2026-03-09" => "4.5")
+      expect(lab_cells("試験項目丁（mmol/L）")).to eq("2026-03-01" => "3.5")
+    end
+
+    it "イベントの時刻が月までの値の記録は、書かれた値のままの列に出る（1 日に寄せない）" do
+      save_lab_at("試験項目戊", "4.5", "2026-03")
+
+      show("DEMO-02")
+
+      expect(response).to have_http_status(:ok)
+      expect(lab_cells("試験項目戊（mmol/L）")).to eq("2026-03" => "4.5")
+    end
+
+    it "イベントの時刻が年までの値の記録は、書かれた値のままの列に出る" do
+      save_lab_at("試験項目己", "5.5", "2026")
+
+      show("DEMO-02")
+
+      expect(response).to have_http_status(:ok)
+      expect(lab_cells("試験項目己（mmol/L）")).to eq("2026" => "5.5")
     end
 
     it "整数の値に小数点を付けない。グラフの軸の文字も同じ" do
