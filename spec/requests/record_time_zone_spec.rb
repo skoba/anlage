@@ -51,4 +51,11 @@ RSpec.describe "記録の時刻の時刻帯", type: :request do
 
     expect(Time.use_zone("UTC") { context_start_time(composition) }).to eq("2026-11-25T12:00:00+09:00")
   end
+
+  # 動いている時刻帯を、利用者が画面で確かめられる（R-20261129-1。文言は docs/demo/ui-vocabulary.md の「患者」の行）
+  it "患者の画面に、動いている時刻帯が出る" do
+    get "/patients/#{spec_patient.ehr_id}"
+
+    expect(Nokogiri::HTML(response.body).at_css("#time_zone").text.squish).to eq("日付の時刻帯: Asia/Tokyo")
+  end
 end

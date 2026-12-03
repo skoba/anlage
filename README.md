@@ -101,6 +101,12 @@ fails at boot). It is sent in clear text, so use it behind TLS. It is a minimal 
 enter real patient data. Without it, the openehr-rails engine (AQL console, FHIR, openEHR REST) returns 403 in production, but
 **Anlage's own screens stay open to anyone** (known limitation 6b).
 
+**Time zone.** Record times (event times and the composition's start time) are written with the UTC offset of the deployment's
+time zone, and dates on the patient screen use the same zone. Set it with `ANLAGE_TIME_ZONE` (a Rails time zone name such as
+`UTC` or `Europe/Berlin`; default `Asia/Tokyo`), for example `-e ANLAGE_TIME_ZONE=Europe/Berlin`. The zone in use is shown on
+the patient screen. Records already saved keep the offset they were written with (known limitation 25). An example
+environment file for `docker run --env-file` is in [`config/env.example`](config/env.example).
+
 **Asking in plain language (LLM) is off by default.** The query builder can turn a Japanese question into a selection of items
 and conditions with an LLM; Anlage then builds and checks the AQL itself. It calls an external API only when **all** of these are
 set (a key alone does not turn it on), and every call costs money:

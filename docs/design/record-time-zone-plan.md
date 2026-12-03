@@ -1,6 +1,7 @@
 # 記録の時刻を、配備先の時刻帯つきで書く（計画）
 
-- 状態: **ゲート待ち**（`skoba/anlage#291`。R-20261128-16 の 4）。実装はゲートのあと
+- 状態: **実装した**（`skoba/anlage#346`。ゲートへの回答は R-20261129-1: 既定は Asia/Tokyo、移行しない、月まで・年までの値は書かれた値のまま出す。
+  計画とゲート報告は `skoba/anlage#291`、R-20261128-16 の 4）。実装のときの実測は `docs/reports/time-zone-log.md` R2
 - 進行記録: `docs/reports/time-zone-log.md`
 - 実測の基準: anlage の `deps/289-openehr-rails-0150`（`87d5f55`。openehr-rails 0.15.0、openehr 2.9.0）。
   openehr 2.10.0 は未公開なので、2.10.0 の比べ方は台帳と先方の説明からの推論（3.3 節）

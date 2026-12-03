@@ -13,6 +13,9 @@
   </dd>
 </dl>
 
+<%# skoba/anlage#346（R-20261129-1）: 動いている時刻帯（ANLAGE_TIME_ZONE、既定は Asia/Tokyo）。記録の時刻を書く時刻帯で、この画面の日付もこれで出す %>
+<p id="time_zone">日付の時刻帯: <%= Time.zone.name %></p>
+
 <%# R-20261127-9: 問いに EHR ID を入れた状態で AQL 照会を開く（実行は画面のボタン）。文言は docs/demo/ui-vocabulary.md %>
 <p><%= link_to "この患者の記録を AQL で引く", patient_records_aql_path(@patient), id: "patient_aql" %></p>
 
