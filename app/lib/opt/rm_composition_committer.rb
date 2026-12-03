@@ -50,7 +50,12 @@ module Opt
     # 時点だけが残り、読むときの時刻帯で文字が変わる。修正の版は、元の記録の書いた文字を引き継ぐ
     def context_start_time
       head = @uid && OpenehrRails::Rm::Composition.latest.find_by(uid: @uid)
-      recorded_start_time(head) || @recorded_at.iso8601
+      recorded_start_time(head) || written(@recorded_at)
+    end
+
+    # recorded_at に文字を渡したときは、その文字のまま（spec/lib/aql_committed_date_time_spec.rb）
+    def written(time)
+      time.is_a?(String) ? time : time.iso8601
     end
 
     def recorded_start_time(head)

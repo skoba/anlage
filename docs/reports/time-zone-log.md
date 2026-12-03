@@ -56,3 +56,8 @@
 - 既知の制限: 5b は解消、23 は大部分を解消（残りは時までの値）、25 を足した（切り替えの前の `…Z` の記録は移行しない）
 - README（英語・日本語）に時刻帯の節、`config/env.example`、`docs/demo/ui-vocabulary.md`、`docs/demo/aql-queries.md` のクエリ 4 の注意
 - 手元では、関係する spec だけを回した（全 suite は、ほかの worktree と同時に回すと 30 分かかる）。合否は CI
+
+### CI の赤と直し（2026-12-03）
+- PR #347 の head `41f21c7` の CI run 47055172830: **1125 examples, 2 failures**（`spec/lib/aql_committed_date_time_spec.rb:23`・`:27`。`undefined method 'iso8601' for an instance of String`）。
+  この spec は `recorded_at:` に文字を渡す（OBSERVATION の無い ProblemList なので、これまでは、文字がそのまま gem に渡っていた）。手元で全 suite を回さずに push したので、見落とした
+- 直し: `recorded_at` が文字なら、その文字のまま渡す（`Opt::RmCompositionCommitter#written`）。手元で再現（2 failures）→ Green。system spec は、この run で落ちていない
