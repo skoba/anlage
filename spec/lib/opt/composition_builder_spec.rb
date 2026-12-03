@@ -143,6 +143,16 @@ RSpec.describe Opt::CompositionBuilder, "#35 日付・時刻の部分精度保�
     expect(JSON.parse(OpenEHR::Serializer::RMJSONSerializer.new(value).serialize)["value"]).to eq("2026-09-22")
   end
 
+  # skoba/anlage#344（R-20261130-3 の 3）: 月まで・年までの値は、`T00` を付けて作ってから差し替える回り道で、
+  # `2025-10T00` を gem が断り、保存できなかった。openehr 2.12.0 の DvDateTime は、月まで・年までをそのまま受ける
+  it "月までなら 2025-10、年までなら 2025 のまま（DvDateTime）" do
+    month = onset_value("problem_diagnosis_at0077" => "2025-10")
+    year = onset_value("problem_diagnosis_at0077" => "2025")
+
+    expect([ month, year ]).to all(be_a(OpenEHR::RM::DataTypes::Quantity::DateTime::DvDateTime))
+    expect([ month.value, year.value ]).to eq(%w[2025-10 2025])
+  end
+
   it "日付＋時刻なら 2026-09-22T14:30（秒・タイムゾーンを付けない）" do
     value = onset_value("problem_diagnosis_at0077" => "2026-09-22", "problem_diagnosis_at0077__time" => "14:30")
 
