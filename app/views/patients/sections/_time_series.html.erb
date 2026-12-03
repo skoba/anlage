@@ -12,7 +12,7 @@
           <tbody>
             <% series.points.each do |point| %>
               <tr>
-                <td><%= link_to recorded_date(point.at), chart_record_path(patient, point.record, originals) %></td>
+                <td><%= link_to column_date(point), chart_record_path(patient, point.record, originals) %></td>
                 <td class="number"><%= point.display %></td>
               </tr>
             <% end %>

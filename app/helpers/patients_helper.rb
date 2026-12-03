@@ -5,6 +5,12 @@ module PatientsHelper
     time ? time.in_time_zone.strftime("%Y-%m-%d") : "—"
   end
 
+  # 患者の画面の部品の、列の日付（skoba/anlage#346）。月まで・年までの値は、書かれた値のまま（Opt::RecordedTime.column）。
+  # 記録した時刻の無い記録は、記録の開始時刻の日付
+  def column_date(item)
+    item.date || recorded_date(item.at)
+  end
+
   # 行の文字のテンプレートの ID。無い記録は COMPOSITION の archetype_node_id
   def record_template_label(record)
     record.template_id.presence || record.archetype_node_id
