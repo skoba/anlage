@@ -544,3 +544,39 @@ $ bundle exec rspec spec/lib/query_builder/builder_spec.rb spec/lib/query_builde
 $ bundle exec rspec spec/lib/query_builder spec/requests/queries_spec.rb spec/lib/evaluation spec/docs
 235 examples, 0 failures
 ```
+
+## R33 AQL の検査: 日時の条件の値に、年までの値を受ける（2026-11-30。`skoba/anlage#339`。R-20261130-3）
+
+ゲート報告（`docs/reports/partial-date-gate.md` の 2 節）への回答は、案 1（検査を、エンジンが受ける形に広げる）。
+
+### 自己承認した判断
+
+- 受けるのは、4 桁の年だけ（`/\A\d{4}\z/`）。月まで、日付だけ、時刻つきの扱いと、誤りの文は、変えていない
+- はじめに書いた Red の例に `"20255"` を入れていたが、外した。`"20255"` は、いまも検査を通る（`Date.iso8601` が、
+  年と通日の形として読む。実測）。この Issue の範囲（年までを受ける）の外なので、挙動は変えず、ここに書くだけにした。
+  エンジンが `"20255"` をどう扱うかは、測っていない
+- 裁定に無い判断は、足していない。画面の欄と文言は、変えていない
+
+### Red（実行して失敗を確かめた）
+
+`bundle exec rspec spec/lib/query_builder/linter_spec.rb spec/lib/query_builder/runner_spec.rb -e "年まで" -e "年の形でない"`
+→ 3 examples, 3 failures。
+
+```
+1) QueryBuilder::Linter … 型 DV_DATE_TIME の value/value に、年まで・月まで・日付だけの値は通る
+   2025: ["ev/data[at0001]/items[at0003]/value/value（DV_DATE_TIME）は ISO 8601 の文字列と比べる（例 \"2026-01-01T00:00:00\"）。\"2025\" は読めない"]
+3) QueryBuilder::Runner 並べ替え 期間の条件に、年までの値（2025 〜 2026）を入れると、実行され、発症が 2025 年の 3 行に当たる
+   Failure/Error: expect(run.lint.findings).to be_empty
+```
+
+2 つめの失敗（「年の形でない値は、これまでどおり error」）は、例に入れた `"20255"` が、いまも検査を通るためだった
+（上の「自己承認した判断」）。`"20255"` を外すと、この例は、実装の前から通る（留めるための例）。
+
+### Green
+
+`app/lib/query_builder/linter.rb` の `iso8601?` に、4 桁の年を足した。上の 3 例 → 3 examples, 0 failures。
+期間 `2025` 〜 `2026` は、`demo_initial` の発症が 2025 年の 3 行（`2025-10-01`、`2025-11-01`、`2025-11-01`）に当たる
+（期間 `2025-01-01` 〜 `2026-01-01` と同じ行）。
+
+`spec/lib/query_builder`・`spec/requests/queries_spec.rb`・`spec/requests/queries_nl_spec.rb`・`spec/lib/nl_query`・
+`spec/lib/evaluation`・`spec/docs` → 356 examples, 0 failures。`bin/rubocop app/lib/query_builder spec/lib/query_builder` → no offenses。

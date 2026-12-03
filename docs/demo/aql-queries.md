@@ -74,8 +74,9 @@ demo_assets由来、lang=en、`skoba/anlage#5`用途限定。出所詳細はfixt
   届くようになったため。[openehr-ruby#48](https://github.com/skoba/openehr-ruby/issues/48)、
   `docs/upstream-candidates.md` 11項。ELEMENT 値の DV_DATE_TIME で絞る暫定形はタグ `v0.1.0-jcmi46` に残る）
 - 意図: WHERE句で日時に範囲条件（`>=`/`<`）を与え、期間で絞り込むデモ
-- 注意: 比較は ISO8601 の文字列比較（辞書順=時間順）。両辺の書式と UTC オフセットをそろえる。
-  RM グラフから読み戻したイベント時刻は UTC の `…Z`（`docs/upstream-candidates.md` 21項）。
+- 注意: 両辺に時刻帯（`Z`・`+09:00`）があるので、時点で比べる（openehr 2.10.0 から。`docs/design/record-time-zone-plan.md` 3.3 節の実測）。
+  イベント時刻は、時刻帯（`ANLAGE_TIME_ZONE`、既定は Asia/Tokyo）のオフセットつきで書かれ、`SELECT` は書いた文字を返す
+  （2026-03-15 の記録は `2026-03-15T09:00:00+09:00`。`skoba/anlage#346`）。
   フォーム経路のイベント時刻は、保存した時刻
 - クエリ:
   ```

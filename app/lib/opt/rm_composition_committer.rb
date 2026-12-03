@@ -45,9 +45,23 @@ module Opt
     # COMPOSITION の context/start_time（紹介日など。skoba/anlage#146）。新しい記録は保存した時刻
     # （docs/design/rm-attributes-without-inputs.md 2 節の規則 4）。修正（同じ uid の新しい版）は元の記録の時刻を引き継ぐ。
     # setting は渡さない（OPT に制約が無く、anlage では決めない。gem が組む）
+    # 文字（オフセットつきの iso8601）で渡す（skoba/anlage#346）。gem の committer は、文字を書いたまま残す
+    # （openehr-rails 0.16.0 lib/openehr_rails/rm/composition_committer.rb の merge_context_start_time）。Time で渡すと
+    # 時点だけが残り、読むときの時刻帯で文字が変わる。修正の版は、元の記録の書いた文字を引き継ぐ
     def context_start_time
       head = @uid && OpenehrRails::Rm::Composition.latest.find_by(uid: @uid)
-      head&.context_start_time || @recorded_at
+      recorded_start_time(head) || written(@recorded_at)
+    end
+
+    # recorded_at に文字を渡したときは、その文字のまま（spec/lib/aql_committed_date_time_spec.rb）
+    def written(time)
+      time.is_a?(String) ? time : time.iso8601
+    end
+
+    def recorded_start_time(head)
+      return unless head
+
+      head.to_canonical_hash.dig("context", "start_time", "value") || head.context_start_time&.iso8601
     end
 
     # SECTION は items を辿って、配下の ENTRY からも外す（skoba/anlage#80）

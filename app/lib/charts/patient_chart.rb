@@ -6,12 +6,13 @@ module Charts
   class PatientChart
     Result = Struct.new(:problems, :series, :lab_rows, :orders, :others, keyword_init: true)
     # value は数（グラフの座標）、display は表示の文字（精度を作らない。Opt::QuantityDisplay、skoba/anlage#250）
-    Point = Struct.new(:at, :value, :display, :units, :record, keyword_init: true)
+    Point = Struct.new(:at, :date, :value, :display, :units, :record, keyword_init: true)
     Series = Struct.new(:template_id, :field_name, :label, :units, :points, keyword_init: true)
     LabRow = Struct.new(:template_id, :name, :units, :points, keyword_init: true)
-    Problem = Struct.new(:record, :at, :template_id, :diagnosis, :certainty, :onset, keyword_init: true)
-    Order = Struct.new(:record, :at, :template_id, keyword_init: true)
-    Reading = Struct.new(:record, :template, :at, :values, :displays, keyword_init: true)
+    Problem = Struct.new(:record, :at, :date, :template_id, :diagnosis, :certainty, :onset, keyword_init: true)
+    Order = Struct.new(:record, :at, :date, :template_id, keyword_init: true)
+    # at は位置（並べ替えとグラフ）、date は列の見出し（Opt::RecordedTime.column。無ければ nil で、記録の開始時刻の日付を出す）
+    Reading = Struct.new(:record, :template, :at, :date, :values, :displays, keyword_init: true)
 
     def self.call(ehr)
       new(ehr).call
@@ -47,7 +48,8 @@ module Charts
 
       canonical = record.to_canonical_hash
       json = JSON.generate(canonical)
-      Reading.new(record:, template:, at: Opt::RecordedTime.of(canonical) || record.context_start_time,
+      column = Opt::RecordedTime.column(canonical)
+      Reading.new(record:, template:, at: column&.at || record.context_start_time, date: column&.label,
                   values: Opt::CompositionReader.call(template, json),
                   displays: Opt::CompositionReader.call(template, json, display: true))
     rescue Opt::CompositionReader::InvalidComposition
@@ -64,7 +66,7 @@ module Charts
           next if diagnosis.blank?
 
           certainty = fields["certainty"] && reading.values[fields["certainty"]["name"]]
-          Problem.new(record: reading.record, at: reading.at, template_id: component.template_id, diagnosis:,
+          Problem.new(record: reading.record, at: reading.at, date: reading.date, template_id: component.template_id, diagnosis:,
                       certainty: certainty.presence && (fields["certainty"].dig("code_labels", certainty) || certainty),
                       onset: fields["onset"] && reading.values[fields["onset"]["name"]].presence)
         end
@@ -82,7 +84,7 @@ module Charts
           units = reading.values["#{field['name']}__units"].presence || field["units"]
           key = [ component.template_id, field["name"], units ]
           groups[key] ||= Series.new(template_id: component.template_id, field_name: field["name"], label: field["label"], units:, points: [])
-          groups[key].points << Point.new(at: reading.at, value: value.to_f, display: reading.displays[field["name"]], units:, record: reading.record)
+          groups[key].points << Point.new(at: reading.at, date: reading.date, value: value.to_f, display: reading.displays[field["name"]], units:, record: reading.record)
         end
       end
       groups.values.sort_by { |series| [ template_order(series.template_id), field_order(series), series.units.to_s ] }
@@ -101,7 +103,7 @@ module Charts
           units = reading.values["#{value_field['name']}__units"].presence || value_field["units"]
           key = [ component.template_id, name, units ]
           rows[key] ||= LabRow.new(template_id: component.template_id, name:, units:, points: [])
-          rows[key].points << Point.new(at: reading.at, value: value.to_f, display: reading.displays[value_field["name"]], units:,
+          rows[key].points << Point.new(at: reading.at, date: reading.date, value: value.to_f, display: reading.displays[value_field["name"]], units:,
                                         record: reading.record)
         end
       end
@@ -109,7 +111,7 @@ module Charts
     end
 
     def orders(readings)
-      readings.select { of_kind(_1, :orders).any? }.map { Order.new(record: _1.record, at: _1.at, template_id: _1.template.template_id) }
+      readings.select { of_kind(_1, :orders).any? }.map { Order.new(record: _1.record, at: _1.at, date: _1.date, template_id: _1.template.template_id) }
     end
 
     def template_order(template_id) = @templates.keys.index(template_id) || @templates.size

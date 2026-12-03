@@ -107,8 +107,8 @@ RSpec.describe "デモクエリ（フォーム保存経路経由）", type: :req
 
     # 本来形（2026-11-24、openehr 2.5.0 の openehr-ruby#48 で置き換え）: OBSERVATION のイベント時刻
     # （events[at0002]/time）の半開区間で絞る。暫定形（ELEMENT 値の DV_DATE_TIME）はタグ v0.1.0-jcmi46 に残る。
-    # イベント時刻は保存した時刻（Opt::CompositionBuilder）。比較は ISO8601 の文字列比較なので、
-    # 両辺の書式と UTC オフセットをそろえる（RM グラフからの読み戻しは UTC の "…Z"、上流候補 21 項）。
+    # イベント時刻は保存した時刻（Opt::CompositionBuilder）。両辺に時刻帯があるので、時点で比べる（openehr 2.10.0 から）。記録の時刻は、時刻帯（ANLAGE_TIME_ZONE、既定は
+    # Asia/Tokyo）のオフセットつきで書かれ、SELECT は書いた文字を返す（skoba/anlage#346）。
     it "OBSERVATION のイベント時刻が期間内の Composition のみ期待件数（1件）で抽出できる" do
       [ "2026-03-15T00:00:00Z", "2026-09-01T00:00:00Z" ].each do |measured_at|
         travel_to(Time.zone.parse(measured_at)) do
@@ -133,7 +133,7 @@ RSpec.describe "デモクエリ（フォーム保存経路経由）", type: :req
 
       result = OpenehrRails::Aql::Executor.execute(query)
 
-      expect(result.rows).to eq([ [ "2026-03-15T00:00:00Z" ] ])
+      expect(result.rows).to eq([ [ "2026-03-15T09:00:00+09:00" ] ])
     end
   end
 end

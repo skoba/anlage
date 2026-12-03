@@ -3,7 +3,7 @@ module Demo
   # 架空の患者 6 人（DEMO-01〜06）の EHR を作り、sample_records.yml の 65 件を入れる。値は合成で、臨床文書ではない。
   # 壇上の入力が 1 件失敗しても第 3 幕が空にならないようにする（skoba/anlage#47 裁定 D 2026-10-12）。
   #   - 帳票のある記録は、帳票の検査（Opt::FormValidator）を通してから、フォーム保存経路と同じ RmCompositionCommitter で入れる。
-  #     記録日は 09:00（日本時間）として、イベント時刻と context/start_time に入れる
+  #     記録日は、設定した時刻帯（Time.zone。ANLAGE_TIME_ZONE、既定は Asia/Tokyo）の 09:00 として、イベント時刻と context/start_time に入れる
   #   - icd11 のある傷病名は、canonical の at0002 だけを DV_CODED_TEXT に差し替えて入れる（ProblemList の at0002 は
   #     coded_free で、フォームは DV_TEXT で保存する。OR 制約の他方＝代替制約の実演）
   #   - jp_referral はテンプレートを壇上で登録する（第 1 幕）ので、構造骨格 fixture の複製の値を差し替えて、
@@ -16,7 +16,6 @@ module Demo
     JP_REFERRAL_OPT = "spec/fixtures/opt/jp_referral.opt".freeze
     PROBLEM_DIAGNOSIS = "openEHR-EHR-EVALUATION.problem_diagnosis.v1".freeze
     ORGANISATION = "openEHR-EHR-CLUSTER.organisation.v1".freeze
-    RECORDED_ZONE = "Asia/Tokyo".freeze
     RECORDED_HOUR = "09:00".freeze
 
     # sample_records.yml の項目の名前 → 帳票の入力欄の名前（Template#fields の name）
@@ -53,7 +52,7 @@ module Demo
     end
 
     def load_record(ehr, record)
-      recorded_at = Time.find_zone!(RECORDED_ZONE).parse("#{record.fetch('date')} #{RECORDED_HOUR}")
+      recorded_at = Time.zone.parse("#{record.fetch('date')} #{RECORDED_HOUR}")
       return commit_form_referral(ehr, record, recorded_at) if record["template"] == "jp_referral" && record["form"]
       return commit_referral(ehr, record, recorded_at) if record.fetch("template") == "jp_referral"
 
@@ -113,7 +112,7 @@ module Demo
       department(section_items)["value"] = { "_type" => "DV_TEXT", "value" => record.fetch("department") }
 
       OpenehrRails::Rm::CompositionCommitter.commit(canonical, uid: SecureRandom.uuid, ehr: ehr, owner: nil,
-                                                               context_start_time: recorded_at)
+                                                               context_start_time: recorded_at.iso8601)
     end
 
     # 紹介先医療機関（protocol の 2 つめの organisation）の中の、診療科（入れ子の organisation）の名称 at0001

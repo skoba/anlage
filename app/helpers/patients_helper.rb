@@ -1,7 +1,14 @@
 module PatientsHelper
-  # 記録日（context/start_time）を日本時間の日付で出す。初期データの記録日と同じ時間帯（skoba/anlage#182、計画書 8.2）
+  # 記録日（context/start_time）を、設定した時刻帯（Time.zone。ANLAGE_TIME_ZONE、既定は Asia/Tokyo）の日付で出す
+  # （skoba/anlage#182、計画書 8.2。時刻帯は 1 か所で決める: skoba/anlage#346）
   def recorded_date(time)
-    time ? time.in_time_zone(Demo::SampleCompositions::RECORDED_ZONE).strftime("%Y-%m-%d") : "—"
+    time ? time.in_time_zone.strftime("%Y-%m-%d") : "—"
+  end
+
+  # 患者の画面の部品の、列の日付（skoba/anlage#346）。月まで・年までの値は、書かれた値のまま（Opt::RecordedTime.column）。
+  # 記録した時刻の無い記録は、記録の開始時刻の日付
+  def column_date(item)
+    item.date || recorded_date(item.at)
   end
 
   # 行の文字のテンプレートの ID。無い記録は COMPOSITION の archetype_node_id
