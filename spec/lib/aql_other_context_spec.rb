@@ -1,8 +1,8 @@
 require "rails_helper"
 
 # skoba/anlage#333（openehr 2.12.0、openehr-ruby#168）。AQL のパスは、記録の context の other_context に入れる。
-# 2.11.0 までは ExecutionError で、AQL 照会で実行できなかった。Anlage の帳票は other_context を書かない
-# （openehr-rails 0.16.0 は other_context を持つ commit を 422 にする。#46）ので、いまの記録では空が返る。
+# 2.11.0 までは ExecutionError で、AQL 照会で実行できなかった。Anlage の帳票は other_context を書かないので、帳票で保存した
+# 記録では空が返る（REST で other_context を入れた記録は、openehr-rails 0.17.0 から値が返る。spec/requests/openehr_other_context_spec.rb）。
 # パスは ProblemList.opt（CKM 由来の実物）の other_context（ITEM_TREE at0006）。
 RSpec.describe "AQL のパスが other_context に入る（openehr 2.12.0）" do
   let(:template) { Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/ProblemList.opt").read).tap(&:save!) }

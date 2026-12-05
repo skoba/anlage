@@ -742,3 +742,11 @@ gem 本体は改変しない（anlage 内で進め、還流は別途相談・PR�
   書くかどうかの相談。anlage の側には、いまのデモと評価の結果に出る違いは無い（`demo_initial` の発症日時は、どれも日付だけ）
 - 起票は、していない（挙動は決まりのとおりで、再現の手順は報告にある。出すかどうかは、統括・人間の判断）
 
+## 34. other_context の空の `items` が、REST の読み出しで落ちる（openehr-rails 0.17.0）
+
+- 観察（2026-11-30、`skoba/anlage#342`）: `/openehr/v1` に、context の other_context を `{"_type":"ITEM_TREE","archetype_node_id":"at0006","name":{…"Tree"},"items":[]}`
+  （ProblemList.opt の other_context）で commit すると、201 で受ける。GET で返る other_context には `items` が無い（空の配列が落ちる）。
+  中身のある `items`（CLUSTER.address.v1 の at0002）は、書いたまま返る（`spec/requests/openehr_other_context_spec.rb`）
+- openehr-rails の CHANGELOG 0.17.0 は「REST (canonical JSON) returns it as committed」。空の配列が落ちるのが、決めた形か見落としかは、まだ確かめていない
+  （openehr-rails の canonical JSON の組み立てを読んでいない）。昇格の前に、content の側の空の `items` がどう返るかと並べて確かめる
+- anlage の側: 回避策は入れていない（帳票は other_context を書かない）
