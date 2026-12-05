@@ -3,7 +3,9 @@
 
 <fieldset>
   <% @composition_template.fields.each do |field| %>
-    <%= render "templates/field", field: field, disabled: true, value: @composition_values[field["name"]] %>
+    <%= render "templates/field", field: field, disabled: true,
+      value: @composition_values[field["name"]],
+      units_value: @composition_values["#{field['name']}__units"] %>
   <% end %>
 </fieldset>
 
