@@ -1,0 +1,1 @@
+- rack を 3.2.8 から 3.2.9 に上げた。勧告 3 件の直し: GHSA-58mf-c3jj-277p（multipart の解析で CPU を使い切る。High）、CVE-2026-142590（GHSA-frgv-948x-h96g。multipart の部品の見出しの CRLF が、パラメーターの名前に残る。Medium）、CVE-2026-142594（GHSA-r243-pfwh-7rpx。multipart の境界を部分一致で取り出す。Low）（#349、R-20261205-1 の 1）。利用者に見える変更: なし（Rails の下の gem。`Gemfile` に rack の行は無い）
