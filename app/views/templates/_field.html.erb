@@ -27,7 +27,7 @@ error ||= nil
       <input type="hidden" name="values[<%= field["name"] %>__units]" value="<%= units_list.first %>">
     <% else %>
       <input type="text" id="field_<%= field["name"] %>__units" name="values[<%= field["name"] %>__units]"
-             placeholder="単位" <%= "disabled" if disabled %>>
+             value="<%= units_value %>" placeholder="単位" <%= "disabled" if disabled %>>
     <% end %>
   <% when "select" %>
     <select id="field_<%= field["name"] %>" name="values[<%= field["name"] %>]" <%= "disabled" if disabled %>>
