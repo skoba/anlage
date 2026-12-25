@@ -54,6 +54,9 @@ module Opt
           next unless element
 
           values[field["name"]] = extract_value(field, element["value"])
+          # skoba/anlage#369: 検索して選ぶ欄は、名称とコードの 2 つ（builder の入力と同じ <name>__code）
+          code = element.dig("value", "defining_code", "code_string") if field["input_kind"] == "coded_lookup"
+          values["#{field['name']}__code"] = code if code.present?
           # skoba/anlage#138: 数量の単位も読み戻す（builder の入力と同じ <name>__units）
           units = element.dig("value", "units") if field["rm_type"] == "DV_QUANTITY"
           values["#{field['name']}__units"] = units if units.present?
@@ -91,7 +94,7 @@ module Opt
       case field["rm_type"]
       when "DV_CODED_TEXT"
         # coded_free は DV_TEXT として保存される（#33 裁定 A）。保存されている値の型で読む（skoba/anlage#82）
-        dv["_type"] == "DV_TEXT" || @display ? dv["value"].to_s : dv.dig("defining_code", "code_string")
+        dv["_type"] == "DV_TEXT" || @display || field["input_kind"] == "coded_lookup" ? dv["value"].to_s : dv.dig("defining_code", "code_string")
       when "DV_QUANTITY", "DV_COUNT"
         # display: true は精度を作らない表示（skoba/anlage#250）。既定は修正の帳票に入れる magnitude の文字
         @display ? Opt::QuantityDisplay.format(dv["magnitude"], dv["precision"]) : dv["magnitude"].to_s

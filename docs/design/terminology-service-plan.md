@@ -1,7 +1,7 @@
 # 簡易の用語サービス（病名登録のための）
 
 裁定 ID: R-20261129-9 の 3（計画）、R-20261129-10（ゲート報告 `docs/reports/terminology-service-gate.md` への回答）。
-状態: 1〜3 段を実装中（`skoba/anlage#322`〜`#324`）。4 段は、病名登録の OPT（人間が作る）が届いてから。
+状態: 1〜3 段を実装中（`skoba/anlage#322`〜`#324`）。4 段は 9 節（`skoba/anlage#369`、2026-12-25）。
 
 回答で決まったこと（R-20261129-10）: G1 は案 a（病名登録の OPT を人間が作る）。コード体系の URI は JP Core 1.2.0（4.6 節の表）。
 **記録に残すコードの軸は病名管理番号**（傷病名コードではない）。傷病名コード・病名交換用コード・ICD-10 は lookup の属性。
@@ -177,3 +177,17 @@ R-20261129-10 の G2。JP Core 1.2.0 の `JP_Condition_Diagnosis`（`https://jpf
   3. FHIR の形の HTTP（3 つの操作）
   4. `Opt::InputKind` のつなぎ込みと、帳票の検索の入力
 - どの段でも、マスターを入れていない状態の spec が、いまの動き（`coded_free`・`coded_manual`）のままであることを確かめる
+
+## 9. 4 段: 検索して選ぶ欄（`skoba/anlage#369`、小林の指示 2026-12-25）
+
+- `input_kind` に `coded_lookup` を足す。条件は、DV_CODED_TEXT を許し、ローカルの選択肢が無く、値集合の URI（`terminology:` を外したもの）を用語サービスが引けること
+  （`Terminology.searchable?`: 扱う値集合で、マスターが入っている）。引けなければ、いまの `coded_free`・`coded_manual` のまま
+- 入力は 2 つ: 名称（`values[<name>]`）とコード（`values[<name>__code]`、隠し欄）。体系は値集合から決まるので、送らない。候補は `$expand` から引く
+- 名称を書き換えると、画面がコードを外す。名称とコードの組は、保存のときサーバが `validate_code` で確かめ、合わなければ保存しない
+- 保存: コードがあれば DV_CODED_TEXT（`terminology_id` は体系の URI、`code_string` は病名管理番号、`value` は基本名称）。無ければ、DV_TEXT の代わりがある欄だけ DV_TEXT で保存する。
+  無い欄は「候補から選んでください」
+- マスターをあとから入れたとき（G5）: `terminology:load` の最後に、`coded_lookup` に変わる（変わらなくなる）欄を持つテンプレートだけを組み直し、変わった欄を出力する
+- 廃止になった病名の記録を修正すると、`validate_code` が通らないので、移行先を選び直すまで保存できない（移行先の名称をエラーに出す）
+- 含めない: 修飾語の組み合わせ（単独使用禁止の病名は、候補に印を付けるだけ）、ICD-10 を記録に残すこと（`$lookup` で引ける）
+- 試験: 傷病名マスターを値集合に指した OPT は、まだ無い（人間が作る）。spec は、`jp_problem_list.opt` から作った web_template の病名の欄だけを、
+  その形に置き換えて確かめる（`spec/support/disease_lookup.rb`）。OPT が届いたら、fixture に入れて置き換える

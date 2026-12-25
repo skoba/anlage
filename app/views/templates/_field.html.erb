@@ -2,6 +2,7 @@
 disabled ||= false
 value ||= nil
 units_value ||= nil
+code_value ||= nil
 error ||= nil
 %>
 <div class="field <%= "field-error" if error %>">
@@ -59,6 +60,21 @@ error ||= nil
     <label for="field_<%= field["name"] %>__code">code</label>
     <input type="text" id="field_<%= field["name"] %>__code" name="values[<%= field["name"] %>__code]"
            value="" <%= "disabled" if disabled %>>
+  <% when "coded_lookup" %>
+    <%# 用語サービスで検索して選ぶ欄（skoba/anlage#369）。名称を書き換えると、コードは外れる。名称とコードの組はサーバが確かめる %>
+    <span class="terminology-lookup" data-controller="terminology-lookup"
+          data-terminology-lookup-url-value="/fhir/r5/ValueSet/$expand"
+          data-terminology-lookup-value-set-value="<%= Opt::InputKind.value_set(field) %>">
+      <input type="text" id="field_<%= field["name"] %>" name="values[<%= field["name"] %>]" value="<%= value %>" autocomplete="off"
+             data-terminology-lookup-target="input"
+             data-action="input->terminology-lookup#edit compositionend->terminology-lookup#edit keydown->terminology-lookup#enterList"
+             <%= "disabled" if disabled %>>
+      <input type="hidden" id="field_<%= field["name"] %>__code" name="values[<%= field["name"] %>__code]" value="<%= code_value %>"
+             data-terminology-lookup-target="code" <%= "disabled" if disabled %>>
+      <span class="lookup-code" data-terminology-lookup-target="status" aria-live="polite"><%= "コード #{code_value}" if code_value.present? %></span>
+      <ul class="lookup-results" data-terminology-lookup-target="results" data-action="keydown->terminology-lookup#moveInList" hidden></ul>
+    </span>
+    <p class="field-note"><%= Opt::InputKind.free_text?(field) ? "文字を入れると候補が出ます。候補に無いときは、そのまま書けます（コードは付きません）" : "文字を入れて、候補から選んでください" %></p>
   <% else %>
     <input type="text" id="field_<%= field["name"] %>" name="values[<%= field["name"] %>]"
            value="<%= value %>" <%= "disabled" if disabled %>>

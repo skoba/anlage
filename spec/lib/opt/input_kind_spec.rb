@@ -1,4 +1,5 @@
 require "rails_helper"
+require_relative "../../support/disease_lookup"
 
 # skoba/anlage#33 裁定 A: input_kind は登録時に一度だけ導出する唯一の方針属性。
 # rm_type はモデルの事実として保持し、view／validator／builder は input_kind を読むだけ。
@@ -21,6 +22,29 @@ RSpec.describe Opt::InputKind do
     field = { "rm_type" => "DV_CODED_TEXT", "code_list" => [], "value_set_uri" => "terminology:http://id.who.int/icd/release/11/mms" }
 
     expect(kind(field, [ "DV_CODED_TEXT" ])).to eq("coded_manual")
+  end
+
+  # 用語サービスの 4 段（docs/design/terminology-service-plan.md 5 節）
+  context "値集合が傷病名マスターを指すとき" do
+    let(:field) { { "rm_type" => "DV_CODED_TEXT", "code_list" => [], "value_set_uri" => "terminology:#{Terminology::ValueSets::DISEASE_KEY_NUMBER}" } }
+
+    it "マスターが入っていれば、DV_TEXT の代わりの有無によらず coded_lookup" do
+      load_disease_master
+
+      expect(kind(field, [ "DV_TEXT", "DV_CODED_TEXT" ])).to eq("coded_lookup")
+      expect(kind(field, [ "DV_CODED_TEXT" ])).to eq("coded_lookup")
+    end
+
+    it "マスターが入っていなければ、いまの coded_free・coded_manual のまま" do
+      expect(kind(field, [ "DV_TEXT", "DV_CODED_TEXT" ])).to eq("coded_free")
+      expect(kind(field, [ "DV_CODED_TEXT" ])).to eq("coded_manual")
+    end
+
+    it "マスターが入っていても、用語サービスで引けない値集合（ICD-11）は coded_free のまま" do
+      load_disease_master
+
+      expect(kind(field.merge("value_set_uri" => "terminology:http://id.who.int/icd/release/11/mms"), [ "DV_TEXT", "DV_CODED_TEXT" ])).to eq("coded_free")
+    end
   end
 
   it "DV_QUANTITY／DV_COUNT は number、それ以外は text" do

@@ -64,6 +64,21 @@ class Template < ApplicationRecord
     update!(web_template: self.class.send(:build_web_template, opt, OpenehrRails::Opt::FieldExtractor.new(opt)))
   end
 
+  # マスターを入れたあと、検索して選ぶ欄（coded_lookup）になる・でなくなる欄を持つテンプレートだけを組み直す（R-20261129-10 の G5）。
+  # 変わった欄を [template, field 名, 新しい input_kind] で返す
+  def self.refresh_lookup_inputs!
+    find_each.flat_map do |template|
+      changes = template.fields.filter_map do |field|
+        next if field["value_set_uri"].blank?
+
+        kind = Opt::InputKind.for(field, field["rm_type_alternatives"])
+        [ template, field["name"], kind ] if kind != field["input_kind"] && [ kind, field["input_kind"] ].include?("coded_lookup")
+      end
+      template.rebuild_web_template! if changes.any?
+      changes
+    end
+  end
+
   def self.build_web_template(opt, extractor)
     terms = Opt::RootTerms.call(opt)
     root_occurrences = Hash.new(0)

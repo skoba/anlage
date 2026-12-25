@@ -5,5 +5,6 @@ module Terminology
 
   def self.lookup(...) = Operations.lookup(...)
   def self.expand(...) = Operations.expand(...)
+  def self.searchable?(...) = Operations.searchable?(...)
   def self.validate_code(...) = Operations.validate_code(...)
 end
