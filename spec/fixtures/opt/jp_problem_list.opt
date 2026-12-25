@@ -2,10 +2,10 @@
 <!--
   fixture kind: real (as exported; only this provenance comment was added, so this file's
   sha256 differs from the upstream artifact's).
-  source: skoba/openehr-templates-jp@7c4952a
-          jp_problem_list.opt (sha256 cc8cc895d967629964a16b54e140cace8bd946fb1319a1b6126231eec3017d49),
-          exported from Archetype Designer by a human (sem_ver 0.2.1).
-  used by: skoba/anlage#365
+  source: skoba/openehr-templates-jp@6122a6c
+          jp_problem_list.opt (sha256 0d427356a4ec6065a368fdc74e166c5cefd19abfd8ec15a4caf0e56fd31eb4f2),
+          exported from Archetype Designer by a human (sem_ver 0.3.1).
+  used by: skoba/anlage#365, skoba/anlage#369
 -->
 <template xmlns="http://schemas.openehr.org/v1">
     <language>
@@ -22,9 +22,9 @@
         <other_details id="original_namespace"></other_details>
         <other_details id="original_publisher"></other_details>
         <other_details id="custodian_namespace"></other_details>
-        <other_details id="sem_ver">0.2.1</other_details>
+        <other_details id="sem_ver">0.3.1</other_details>
         <other_details id="build_uid">130f7e57-44d0-4761-813b-02c594d36a65</other_details>
-        <other_details id="MD5-CAM-1.0.1">0be8d3313d48ce2256ebfe6b3996ea2e</other_details>
+        <other_details id="MD5-CAM-1.0.1">bb4a61aa1449d4ca961a56c582f1145a</other_details>
         <other_details id="PARENT:MD5-CAM-1.0.1">45E854C074D1195F3280B279C265B7C7</other_details>
         <details>
             <language>
@@ -340,6 +340,43 @@
                                                 <upper>1</upper>
                                             </existence>
                                             <match_negated>false</match_negated>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>1</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id></node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>defining_code</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>1</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_CODE_REFERENCE">
+                                                        <rm_type_name>CODE_PHRASE</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>0</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                        <referenceSetUri>terminology:http://medis.or.jp/ValueSet/master-disease-keyNumber</referenceSetUri>
+                                                    </children>
+                                                </attributes>
+                                            </children>
                                             <children xsi:type="C_COMPLEX_OBJECT">
                                                 <rm_type_name>DV_TEXT</rm_type_name>
                                                 <occurrences>
@@ -1011,6 +1048,10 @@
                                         <archetype_id>
                                             <value>openEHR-EHR-CLUSTER.applicable_coverage.v0</value>
                                         </archetype_id>
+                                        <term_definitions code="at0000">
+                                            <items id="text">適用保険</items>
+                                            <items id="description">特定のプロブレム・診断の診療に適用される保険と公費。</items>
+                                        </term_definitions>
                                         <term_definitions code="at0002">
                                             <items id="text">適用の区分</items>
                                             <items id="description">このプロブレム・診断の診療と請求に適用する保険・公費の区分</items>
@@ -1094,10 +1135,6 @@
                                         <term_definitions code="at0023">
                                             <items id="text">職務外</items>
                                             <items id="description"></items>
-                                        </term_definitions>
-                                        <term_definitions code="at0000">
-                                            <items id="text">適用保険</items>
-                                            <items id="description">特定のプロブレム・診断の診療に適用される保険と公費。</items>
                                         </term_definitions>
                                     </children>
                                     <children xsi:type="ARCHETYPE_SLOT">
@@ -1953,6 +1990,10 @@ This element is meant to allow for multiple types of impact, including but not l
     </component_ontologies>
     <component_ontologies archetype_id="openEHR-EHR-CLUSTER.applicable_coverage.v0">
         <term_definitions language="en">
+            <items code="at0000">
+                <items id="text">Applicable coverage</items>
+                <items id="description">The insurance and public subsidy that apply to the care of a specific problem or diagnosis.</items>
+            </items>
             <items code="at0002">
                 <items id="text">Coverage category</items>
                 <items id="description">The category of coverage under which this problem or diagnosis is treated and billed.</items>
@@ -2036,10 +2077,6 @@ This element is meant to allow for multiple types of impact, including but not l
             <items code="at0023">
                 <items id="text">Not work-related</items>
                 <items id="description"></items>
-            </items>
-            <items code="at0000">
-                <items id="text">Applicable coverage</items>
-                <items id="description">The insurance and public subsidy that apply to the care of a specific problem or diagnosis.</items>
             </items>
         </term_definitions>
     </component_ontologies>

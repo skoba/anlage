@@ -74,7 +74,7 @@ RSpec.describe "病名の検索とコードの保存", type: :request do
     end
 
     it "DV_TEXT の代わりが無い欄は、候補から選ばないと保存しない" do
-      lookup_template(alternatives: %w[DV_CODED_TEXT])
+      coded_only_template
       get "/forms/jp_problem_list"
       expect(document.css(".field-note").map(&:text)).to eq([ "文字を入れて、候補から選んでください" ])
 

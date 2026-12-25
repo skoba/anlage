@@ -189,5 +189,6 @@ R-20261129-10 の G2。JP Core 1.2.0 の `JP_Condition_Diagnosis`（`https://jpf
 - マスターをあとから入れたとき（G5）: `terminology:load` の最後に、`coded_lookup` に変わる（変わらなくなる）欄を持つテンプレートだけを組み直し、変わった欄を出力する
 - 廃止になった病名の記録を修正すると、`validate_code` が通らないので、移行先を選び直すまで保存できない（移行先の名称をエラーに出す）
 - 含めない: 修飾語の組み合わせ（単独使用禁止の病名は、候補に印を付けるだけ）、ICD-10 を記録に残すこと（`$lookup` で引ける）
-- 試験: 傷病名マスターを値集合に指した OPT は、まだ無い（人間が作る）。spec は、`jp_problem_list.opt` から作った web_template の病名の欄だけを、
-  その形に置き換えて確かめる（`spec/support/disease_lookup.rb`）。OPT が届いたら、fixture に入れて置き換える
+- 試験: 人間が作った `spec/fixtures/opt/jp_problem_list.opt`（sem_ver 0.3.1）で通す。病名は、値集合（`http://medis.or.jp/ValueSet/master-disease-keyNumber`）を指す DV_CODED_TEXT と
+  DV_TEXT の両方。Archetype Designer では、値集合を指定した欄の「limit to list」を外すと両方が書き出される（外さなければ DV_CODED_TEXT だけ。同じテンプレートの 0.3.0 と 0.3.1 の比較、2026-12-26）。
+  DV_TEXT の無い形は、その欄の代わりの型だけを減らして確かめる（`spec/support/disease_lookup.rb`）
