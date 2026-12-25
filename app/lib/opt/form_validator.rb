@@ -88,6 +88,8 @@ module Opt
         coded_text_error(field, raw)
       when "coded_manual"
         coded_manual_error(field)
+      when "coded_lookup"
+        coded_lookup_error(field, raw)
       when "date"
         date_error(raw)
       when "time"
@@ -122,6 +124,16 @@ module Opt
       return nil if @values["#{field['name']}__code"].present?
 
       "コード入力が必要です（用語サービス未接続のため system／code を手入力してください）"
+    end
+
+    # skoba/anlage#369: 名称とコードの組は、用語サービスで確かめる。コードが無いのは、DV_TEXT の代わりがある欄だけ
+    def coded_lookup_error(field, raw)
+      code = @values["#{field['name']}__code"].presence
+      return (Opt::InputKind.free_text?(field) ? nil : "候補から選んでください") unless code
+
+      value_set = Opt::InputKind.value_set(field)
+      validation = Terminology.validate_code(value_set: value_set, system: Terminology::ValueSets::SYSTEMS[value_set], code: code, display: raw)
+      validation.message unless validation.result
     end
 
     # skoba/anlage#37: 単位は __units、無ければ units リストの先頭。どちらも無ければエラー

@@ -11,6 +11,7 @@ namespace :terminology do
     code_system = Terminology::Loader.call(kind: kind, version: version, path: file, retired_path: ENV["RETIRED"].presence)
     concepts = code_system.concepts
     puts "#{kind} の版 #{version} を入れた: #{concepts.count} 件（廃止 #{concepts.where(status: 'retired').count} 件）"
+    Template.refresh_lookup_inputs!.each { |template, name, kind| puts "#{template.template_id} v#{template.version}: #{name} の入力を #{kind} にした" }
   rescue Terminology::Loader::FormatError => e
     abort "入れなかった: #{e.message}"
   end

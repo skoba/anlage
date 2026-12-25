@@ -58,3 +58,14 @@ table.form1-table th,
 table.form1-table td { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-text); text-align: left; }
 table.form1-table th { background: var(--color-surface); text-align: center; white-space: nowrap; }
 @media print { #app_nav, .form1-action, main form { display: none; } }
+
+/* 用語サービスで検索して選ぶ欄（skoba/anlage#369） */
+.terminology-lookup { position: relative; display: inline-block; }
+.lookup-code { margin-left: var(--space-2); color: var(--color-muted); font-size: 0.85rem; }
+ul.lookup-results { position: absolute; z-index: 10; left: 0; top: 100%; min-width: 22rem; max-height: 18rem; overflow-y: auto; margin: 0; padding: 0;
+                    list-style: none; background: #fff; border: 1px solid var(--color-border); }
+ul.lookup-results[hidden] { display: none; }
+ul.lookup-results button { display: block; width: 100%; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--color-text); text-align: left; cursor: pointer; }
+ul.lookup-results button:hover,
+ul.lookup-results button:focus { background: var(--color-surface); }
+ul.lookup-results small { color: var(--color-muted); }

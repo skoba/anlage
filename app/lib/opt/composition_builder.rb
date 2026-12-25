@@ -372,6 +372,11 @@ module Opt
       when "coded_manual"
         system = @values["#{field['name']}__system"].presence || field["value_set_uri"].to_s.delete_prefix("terminology:")
         return dv_coded_text(raw_value.to_s, @values.fetch("#{field['name']}__code"), system)
+      when "coded_lookup"
+        # 検索して選んだ病名は、体系の URI とコードで。選ばずに書いた文字は DV_TEXT（skoba/anlage#369）
+        code = @values["#{field['name']}__code"].presence or return dv_text(raw_value.to_s)
+
+        return dv_coded_text(raw_value.to_s, code, Terminology::ValueSets::SYSTEMS.fetch(Opt::InputKind.value_set(field)))
       when "date"
         return OpenEHR::RM::DataTypes::Quantity::DateTime::DvDate.new(value: raw_value.to_s)
       when "time"

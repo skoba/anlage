@@ -31,6 +31,12 @@ module Terminology
                  codings: codings(concept), successor: successor(concept), modifier_position: modifier_position(concept))
     end
 
+    # この値集合を、いま検索できるか（扱う値集合で、マスターが入っている）
+    def searchable?(value_set)
+      kind = CONCEPT_SYSTEMS[ValueSets::SYSTEMS[value_set]]
+      kind.present? && CodeSystem.exists?(kind: kind)
+    end
+
     def expand(value_set:, filter: nil, count: DEFAULT_COUNT)
       system = ValueSets::SYSTEMS[value_set]
       kind = CONCEPT_SYSTEMS[system] or return Expansion.new(outcome: :not_supported, contains: [])

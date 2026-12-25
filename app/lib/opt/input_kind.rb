@@ -11,6 +11,9 @@ module Opt
   #   coded_manual 同上で DV_TEXT 代替なし（コード化必須）→ 用語サービス未接続のため
   #                system／code の手入力を要求する。WP5（$lookup）接続後はこの導出だけを
   #                変える（docs/backlog.md 13 項）
+  #   coded_lookup 値集合を用語サービスが引けるとき（扱う値集合で、マスターが入っている。skoba/anlage#369）。検索して選ぶ欄。
+  #                選べば DV_CODED_TEXT、DV_TEXT 代替があれば自由記載も受ける。マスターをあとから入れたときは、
+  #                terminology:load が導出し直す（Template.refresh_lookup_inputs!）
   #   date / time / datetime  DV_DATE／DV_TIME／DV_DATE_TIME（skoba/anlage#35: ネイティブ入力。
   #                datetime は date＋「時刻（任意）」の 2 入力で、ISO 部分精度のまま保存）
   #   text         それ以外
@@ -30,7 +33,14 @@ module Opt
       return "select" if alternatives.include?("DV_CODED_TEXT") && Array(field["code_list"]).any?
       return "text" unless alternatives.include?("DV_CODED_TEXT")
 
+      return "coded_lookup" if Terminology.searchable?(value_set(field))
+
       alternatives.include?("DV_TEXT") ? "coded_free" : "coded_manual"
     end
+
+    # OPT の referenceSetUri の頭の `terminology:` を外した、値集合の URI
+    def value_set(field) = field["value_set_uri"].to_s.delete_prefix("terminology:")
+
+    def free_text?(field) = Array(field["rm_type_alternatives"]).include?("DV_TEXT")
   end
 end
