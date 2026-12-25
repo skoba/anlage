@@ -2,9 +2,12 @@ module ApplicationHelper
   # 左ナビで印を付ける項目（skoba/anlage#95）。帳票はテンプレートから開くので「テンプレート」、
   # カルテ記録の詳細は「カルテ記録一覧」に入れる。
   NAV_CURRENT = {
-    "patients" => :patients, "templates" => :templates, "forms" => :templates,
+    "patients" => :patients, "form1" => :patients, "templates" => :templates, "forms" => :templates,
     "compositions" => :compositions, "pathcards" => :pathcards, "queries" => :queries
   }.freeze
+
+  # 帳票の next の値（skoba/anlage#365）。保存のあと、1 号用紙に戻る
+  NEXT_FORM1 = "form1".freeze
 
   def nav_current
     NAV_CURRENT[controller_name]

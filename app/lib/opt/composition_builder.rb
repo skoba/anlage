@@ -241,11 +241,12 @@ module Opt
 
       common = skeletons.first
       filled = filled_fields(entry)
-      # 埋め込みルートより奥の segment（多段の埋め込み CLUSTER、skoba/anlage#30）。ルート以外のノードは未対応
+      # 埋め込みルートより奥の segment（多段の埋め込み CLUSTER、skoba/anlage#30）。ルートの中の、at-code の CLUSTER も
+      # 組む（skoba/anlage#365）。web_template に名前の無いノード（#365 より前の登録）は未対応のまま
       pairs = branch_fields.zip(chains).filter_map do |field, chain|
         rest = chain[common.size..]
-        bad = rest.find { |_attr, node_id| !archetype_root?(node_id) }
-        raise UnsupportedShape, "entry #{entry['archetype_id']}: embedded node #{bad.inspect} is not an archetype root" if bad
+        bad = rest.find { |_attr, node_id| !archetype_root?(node_id) && !(field["inner_clusters"] || {}).key?(node_id) }
+        raise UnsupportedShape, "entry #{entry['archetype_id']}: embedded node #{bad.inspect} is not an archetype root or a known CLUSTER" if bad
 
         [ field, cluster_keys(field, rest) ] if filled.include?(field)
       end
@@ -258,10 +259,14 @@ module Opt
     # skoba/anlage#117）があればそれを使い、同じアーキタイプの 2 つのルート（紹介元／紹介先）を別の CLUSTER にする。
     # 無ければ（#117 より前の登録）archetype_id だけで鍵にする
     def cluster_keys(field, rest)
-      chain = field["root_chain"]
-      return rest.map { |_attr, archetype_id| [ archetype_id, nil, nil ] } unless chain && chain.size == rest.size
+      roots = rest.count { |_attr, node_id| archetype_root?(node_id) }
+      chain = field["root_chain"]&.size == roots ? field["root_chain"].dup : nil
+      rest.map do |_attr, node_id|
+        next [ node_id, nil, field.dig("inner_clusters", node_id) ] unless archetype_root?(node_id)
 
-      chain.map { |root| [ root["archetype_id"], root["index"], root["label"] ] }
+        root = chain&.shift
+        root ? [ root["archetype_id"], root["index"], root["label"] ] : [ node_id, nil, nil ]
+      end
     end
 
     def archetype_root?(node_id)
@@ -300,7 +305,14 @@ module Opt
 
     # CLUSTER の name は、そのルートの直下の要素の root_label（テンプレート上の名前）。直下に入力が無ければ、
     # 奥の要素のラベルからは取れないので、アーキタイプの概念名に落とす
+    # at-code の CLUSTER（アーキタイプの根でない）は、名前を必ず持ち、archetype_details を持たない（skoba/anlage#365）
     def build_cluster(archetype_id, inner, label = nil)
+      unless archetype_root?(archetype_id)
+        return OpenEHR::RM::DataStructures::ItemStructure::Representation::Cluster.new(
+          archetype_node_id: archetype_id, name: dv_text(label), items: build_items(inner)
+        )
+      end
+
       own = inner.find { |field, roots| roots.empty? && field["archetype_id"] == archetype_id }&.first
       label ||= own&.fetch("root_label", nil) || root_label_of(archetype_id)
       OpenEHR::RM::DataStructures::ItemStructure::Representation::Cluster.new(

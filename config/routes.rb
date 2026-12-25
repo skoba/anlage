@@ -15,6 +15,9 @@ Rails.application.routes.draw do
   delete "patients/selection", to: "patients#deselect", as: :patient_selection
   resources :patients, only: %i[index create show] do
     post :select, on: :member
+    # 1 号用紙の中段（傷病名欄）と、病名登録の入口（skoba/anlage#365、docs/design/form1-disease-list-plan.md）
+    get "form1", to: "form1#show", as: :form1, on: :member
+    post "form1/register", to: "form1#register", as: :form1_register, on: :member
     # テンプレートが未登録の記録の閲覧（skoba/anlage#182、docs/design/m3-plan.md 8.3）。:uid は RM の composition の uid
     get "records/:uid", to: "patients#record", as: :record, on: :member, format: false, constraints: { uid: /[^\/]+/ }
   end

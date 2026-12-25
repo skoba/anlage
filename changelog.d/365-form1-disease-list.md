@@ -1,0 +1,3 @@
+- 患者の画面から、1 号用紙の中段（傷病名、職務、開始、終了、転帰、期間満了予定日）を開けるようにした（#365）。利用者に見える変更: あり
+  - 転帰の CLUSTER（`openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0`）を含むテンプレートを取り込むと、「病名を登録」から帳票に進み、保存すると 1 号用紙に戻る。適用保険の CLUSTER（`openEHR-EHR-CLUSTER.applicable_coverage.v0`）があれば、職務と適用保険も出す。期間満了予定日は、いまは空欄
+  - 埋め込んだ CLUSTER の中に、さらに CLUSTER を持つテンプレートを、帳票から保存・修正できるようにした（これまでは閲覧専用）

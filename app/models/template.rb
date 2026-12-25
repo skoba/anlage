@@ -142,6 +142,19 @@ class Template < ApplicationRecord
     roots.drop(entry_index).map { |_archetype_id, path, occurrence, min| { "key" => "#{path}##{occurrence}", "min" => min } }
   end
 
+  # field を含むいちばん内側の埋め込みルートの中の、アーキタイプの根でない CLUSTER（at-code → テンプレート上の名前。外側から。
+  # 適用保険の「適用する保険・公費」など。skoba/anlage#365）。builder・reader・帳票の並びが使う
+  def self.inner_clusters(field, entry, terms, element)
+    return unless element && element["path"] == field["path"]
+
+    archetype_id, path, occurrence, = element["roots"].last
+    return if archetype_id.nil? || archetype_id == entry[:archetype_id]
+
+    root_terms = terms.fetch(path, [])[occurrence] || {}
+    codes = field["path"].delete_prefix(path).scan(/\[(at[\d.]+)\]/).flatten[0...-1]
+    codes.to_h { |code| [ code, root_terms.dig(code, "text") || code ] }
+  end
+
   # 同じ名前の field（同じアーキタイプの複数ルート）は、文書順で 2 つめ以降に _2・_3 を付ける（skoba/anlage#117。
   # openehr-rails 0.8.0 までの FieldExtractor の付け方〔…_at0001_2〕にならう）
   def self.uniquify_field_names(entries)
@@ -195,6 +208,8 @@ class Template < ApplicationRecord
       field["label"] = instance_label if instance_label.present?
       chain = root_chain(field, entry, terms, element)
       field = field.merge("root_chain" => chain, "root_label" => chain.last["label"]) if chain.present?
+      inner = inner_clusters(field, entry, terms, element)
+      field = field.merge("inner_clusters" => inner) if inner.present?
       containers = containers(field, entry, element)
       field = field.merge("containers" => containers) if containers
       field.merge(
@@ -222,7 +237,7 @@ class Template < ApplicationRecord
 
     { "lower" => interval.lower, "upper" => interval.upper }
   end
-  private_class_method :build_web_template, :serialize_entry, :root_chain, :containers, :uniquify_field_names, :interval_to_h, :section_labels, :category_code, :entry_labels
+  private_class_method :build_web_template, :serialize_entry, :root_chain, :inner_clusters, :containers, :uniquify_field_names, :interval_to_h, :section_labels, :category_code, :entry_labels
 
   def entries
     (web_template || {})["entries"] || []

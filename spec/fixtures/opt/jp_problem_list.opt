@@ -1,0 +1,2046 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  fixture kind: real (as exported; only this provenance comment was added, so this file's
+  sha256 differs from the upstream artifact's).
+  source: skoba/openehr-templates-jp@7c4952a
+          jp_problem_list.opt (sha256 cc8cc895d967629964a16b54e140cace8bd946fb1319a1b6126231eec3017d49),
+          exported from Archetype Designer by a human (sem_ver 0.2.1).
+  used by: skoba/anlage#365
+-->
+<template xmlns="http://schemas.openehr.org/v1">
+    <language>
+        <terminology_id>
+            <value>ISO_639-1</value>
+        </terminology_id>
+        <code_string>ja</code_string>
+    </language>
+    <description>
+        <original_author id="date">2026-12-25</original_author>
+        <lifecycle_state>unmanaged</lifecycle_state>
+        <other_details id="licence"></other_details>
+        <other_details id="custodian_organisation"></other_details>
+        <other_details id="original_namespace"></other_details>
+        <other_details id="original_publisher"></other_details>
+        <other_details id="custodian_namespace"></other_details>
+        <other_details id="sem_ver">0.2.1</other_details>
+        <other_details id="build_uid">130f7e57-44d0-4761-813b-02c594d36a65</other_details>
+        <other_details id="MD5-CAM-1.0.1">0be8d3313d48ce2256ebfe6b3996ea2e</other_details>
+        <other_details id="PARENT:MD5-CAM-1.0.1">45E854C074D1195F3280B279C265B7C7</other_details>
+        <details>
+            <language>
+                <terminology_id>
+                    <value>ISO_639-1</value>
+                </terminology_id>
+                <code_string>ja</code_string>
+            </language>
+            <purpose>判明した診断、対象者が抱えたプロブレム、過去に実施した処置を、一覧として管理し、永続的に記録するため。これらは臨床上の意思決定やケアの提供に影響することがある。</purpose>
+            <keywords>プロブレム</keywords>
+            <keywords>リスト</keywords>
+            <keywords>診断</keywords>
+            <keywords>診断名</keywords>
+            <keywords>処置</keywords>
+            <keywords>プロブレムリスト</keywords>
+            <keywords>病名</keywords>
+            <keywords>既往歴</keywords>
+            <use>判明した診断、対象者が抱えたプロブレム、過去に実施した処置を、一覧として管理し、永続的に記録するために用いる。あるいは、既往歴について、既知の除外診断を明示的に述べる記述や、情報の欠落を述べる記述を記録するために用いる。&#13;
+&#13;
+この一覧は、情報交換のための最新の既往歴データの情報源として、また意思決定支援の基盤としても利用できる。&#13;
+&#13;
+この一覧は、次の3種類の記述で構成できる。それぞれを特定のarchetypeで表す。&#13;
+- プロブレム、診断、過去の処置があることを肯定的に述べる記述は、EVALUATION.problem_diagnosis archetype、ACTION.procedure archetypeの一方または両方を用いて記録する。または&#13;
+- プロブレム、診断、過去の処置が除外されることを明示的に述べる記述は、専用の EVALUATION.exclusion-problem_diagnosis archetypeまたは EVALUATION.exclusion-procedure archetypeを用いて記録できる。例：「重要なプロブレムや診断なし」「重要な手術や処置の既往なし」。または&#13;
+- 情報が得られないこと、つまり、プロブレム、診断、実施した処置があるとも、ないとも明示的に述べられないことは、EVALUATION.absence archetypeを用いて記録できる。&#13;
+&#13;
+このリストを正確に保ち、意思決定支援や情報交換の基盤として安全に使えるようにするには、プロブレムリストを、臨床システムが業務ルールだけで自動的に管理するのではなく、健康記録に責任を持つ医療従事者が精査して管理することが望ましい。&#13;
+&#13;
+閉じた臨床システムでは、このプロブレムリストの情報の出所は、本COMPOSITIONとその内容の版管理によって管理でき、さらにシステムによる監査証跡を併用することもできると想定している。&#13;
+&#13;
+ケア対象者ごとにプロブレムリストが一つだけあるのが理想かもしれない。しかし分散した環境では、一人のケア対象者に複数のプロブレムリストがあり、それぞれが特定の医療従事者、ケアエピソード、その他の文脈に合わせて管理され、優先順位を付けられると考えるのが現実的である。例えば、プライマリケアの医療従事者向けのプロブレムリストは、外科専門医が利用するものや、入院中に参照するものとは、構成が大きく異なることがある。プライマリケアでは、プロブレムや診断がアクティブかインアクティブかでプロブレムリストを整理するのが一般的である。専門医は、自分の専門領域に関わる主病名と、そうでない副病名とに分けて整理された一覧を好むことがある。入院では、当面の看護上の優先事項に関わる課題が加わることがあるが、これらは退院して帰宅すれば関係がなくなる。こうした目的のために、プロブレム・診断archetypeには「状態」SLOT があり、そこに入れるarchetypeを用いると、臨床システムは、システムを使う医療従事者の好みに合わせてプロブレムリストを整理できる。その際、文脈に依存したこれらの状態のラベルを、ほかの臨床場面に持ち込んだり、永続的に保持したりすることはない。&#13;
+&#13;
+本archetypeは通常、一覧として永続的に管理する。しかし、エピソード単位のケアの中で一覧を用い、正確に記録するために文脈などの属性を追加する必要がある場合もある。openEHR 参照モデルでは現在、文脈（context）を記録できるのはイベント型の COMPOSITION archetypeだけである。そのため本archetypeは、永続型ではなくイベント型の COMPOSITION としてモデル化し、柔軟に使えるようにしている。これにより、ケアエピソードごとのプロブレムリストを安全に管理する臨床システムもあれば、本COMPOSITION を永続的に振る舞うように実装する臨床システムもあってよい。</use>
+            <copyright>© openEHR Foundation</copyright>
+        </details>
+        <details>
+            <language>
+                <terminology_id>
+                    <value>ISO_639-1</value>
+                </terminology_id>
+                <code_string>en</code_string>
+            </language>
+            <purpose>Not Specified</purpose>
+        </details>
+    </description>
+    <uid>
+        <value>43929135-42bb-485e-8efc-8dd1c37cdc2b</value>
+    </uid>
+    <template_id>
+        <value>jp_problem_list</value>
+    </template_id>
+    <concept>jp_problem_list</concept>
+    <definition>
+        <rm_type_name>COMPOSITION</rm_type_name>
+        <occurrences>
+            <lower_included>true</lower_included>
+            <upper_included>true</upper_included>
+            <lower_unbounded>false</lower_unbounded>
+            <upper_unbounded>false</upper_unbounded>
+            <lower>1</lower>
+            <upper>1</upper>
+        </occurrences>
+        <node_id>at0000</node_id>
+        <attributes xsi:type="C_SINGLE_ATTRIBUTE" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <rm_attribute_name>category</rm_attribute_name>
+            <existence>
+                <lower_included>true</lower_included>
+                <upper_included>true</upper_included>
+                <lower_unbounded>false</lower_unbounded>
+                <upper_unbounded>false</upper_unbounded>
+                <lower>1</lower>
+                <upper>1</upper>
+            </existence>
+            <match_negated>false</match_negated>
+            <children xsi:type="C_COMPLEX_OBJECT">
+                <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                <occurrences>
+                    <lower_included>true</lower_included>
+                    <upper_included>true</upper_included>
+                    <lower_unbounded>false</lower_unbounded>
+                    <upper_unbounded>false</upper_unbounded>
+                    <lower>1</lower>
+                    <upper>1</upper>
+                </occurrences>
+                <node_id></node_id>
+                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                    <rm_attribute_name>defining_code</rm_attribute_name>
+                    <existence>
+                        <lower_included>true</lower_included>
+                        <upper_included>true</upper_included>
+                        <lower_unbounded>false</lower_unbounded>
+                        <upper_unbounded>false</upper_unbounded>
+                        <lower>1</lower>
+                        <upper>1</upper>
+                    </existence>
+                    <match_negated>false</match_negated>
+                    <children xsi:type="C_CODE_PHRASE">
+                        <rm_type_name>CODE_PHRASE</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>true</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>false</upper_unbounded>
+                            <lower>1</lower>
+                            <upper>1</upper>
+                        </occurrences>
+                        <node_id></node_id>
+                        <terminology_id>
+                            <value>openehr</value>
+                        </terminology_id>
+                        <code_list>433</code_list>
+                    </children>
+                </attributes>
+            </children>
+        </attributes>
+        <attributes xsi:type="C_SINGLE_ATTRIBUTE" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <rm_attribute_name>context</rm_attribute_name>
+            <existence>
+                <lower_included>true</lower_included>
+                <upper_included>true</upper_included>
+                <lower_unbounded>false</lower_unbounded>
+                <upper_unbounded>false</upper_unbounded>
+                <lower>0</lower>
+                <upper>1</upper>
+            </existence>
+            <match_negated>false</match_negated>
+            <children xsi:type="C_COMPLEX_OBJECT">
+                <rm_type_name>EVENT_CONTEXT</rm_type_name>
+                <occurrences>
+                    <lower_included>true</lower_included>
+                    <upper_included>true</upper_included>
+                    <lower_unbounded>false</lower_unbounded>
+                    <upper_unbounded>false</upper_unbounded>
+                    <lower>1</lower>
+                    <upper>1</upper>
+                </occurrences>
+                <node_id></node_id>
+                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                    <rm_attribute_name>other_context</rm_attribute_name>
+                    <existence>
+                        <lower_included>true</lower_included>
+                        <upper_included>true</upper_included>
+                        <lower_unbounded>false</lower_unbounded>
+                        <upper_unbounded>false</upper_unbounded>
+                        <lower>0</lower>
+                        <upper>1</upper>
+                    </existence>
+                    <match_negated>false</match_negated>
+                    <children xsi:type="C_COMPLEX_OBJECT">
+                        <rm_type_name>ITEM_TREE</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>true</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>false</upper_unbounded>
+                            <lower>1</lower>
+                            <upper>1</upper>
+                        </occurrences>
+                        <node_id>at0006</node_id>
+                        <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                            <rm_attribute_name>items</rm_attribute_name>
+                            <existence>
+                                <lower_included>true</lower_included>
+                                <upper_included>true</upper_included>
+                                <lower_unbounded>false</lower_unbounded>
+                                <upper_unbounded>false</upper_unbounded>
+                                <lower>0</lower>
+                                <upper>1</upper>
+                            </existence>
+                            <match_negated>false</match_negated>
+                            <children xsi:type="ARCHETYPE_SLOT">
+                                <rm_type_name>CLUSTER</rm_type_name>
+                                <occurrences>
+                                    <lower_included>true</lower_included>
+                                    <upper_included>false</upper_included>
+                                    <lower_unbounded>false</lower_unbounded>
+                                    <upper_unbounded>true</upper_unbounded>
+                                    <lower>0</lower>
+                                </occurrences>
+                                <node_id>at0008</node_id>
+                                <includes>
+                                    <string_expression>archetype_id/value matches {/.*/}</string_expression>
+                                    <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                        <type>Boolean</type>
+                                        <operator>2007</operator>
+                                        <precedence_overridden>false</precedence_overridden>
+                                        <left_operand xsi:type="EXPR_LEAF">
+                                            <type>String</type>
+                                            <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                            <reference_type>attribute</reference_type>
+                                        </left_operand>
+                                        <right_operand xsi:type="EXPR_LEAF">
+                                            <type>String</type>
+                                            <item xsi:type="C_STRING">
+                                                <pattern>.*</pattern>
+                                            </item>
+                                            <reference_type>constraint</reference_type>
+                                        </right_operand>
+                                    </expression>
+                                </includes>
+                            </children>
+                            <cardinality>
+                                <is_ordered>false</is_ordered>
+                                <is_unique>false</is_unique>
+                                <interval>
+                                    <lower_included>true</lower_included>
+                                    <upper_included>false</upper_included>
+                                    <lower_unbounded>false</lower_unbounded>
+                                    <upper_unbounded>true</upper_unbounded>
+                                    <lower>0</lower>
+                                </interval>
+                            </cardinality>
+                        </attributes>
+                    </children>
+                </attributes>
+            </children>
+        </attributes>
+        <attributes xsi:type="C_MULTIPLE_ATTRIBUTE" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <rm_attribute_name>content</rm_attribute_name>
+            <existence>
+                <lower_included>true</lower_included>
+                <upper_included>true</upper_included>
+                <lower_unbounded>false</lower_unbounded>
+                <upper_unbounded>false</upper_unbounded>
+                <lower>0</lower>
+                <upper>1</upper>
+            </existence>
+            <match_negated>false</match_negated>
+            <children xsi:type="C_ARCHETYPE_ROOT">
+                <rm_type_name>SECTION</rm_type_name>
+                <occurrences>
+                    <lower_included>true</lower_included>
+                    <upper_included>true</upper_included>
+                    <lower_unbounded>false</lower_unbounded>
+                    <upper_unbounded>false</upper_unbounded>
+                    <lower>0</lower>
+                    <upper>1</upper>
+                </occurrences>
+                <node_id>at0000</node_id>
+                <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                    <rm_attribute_name>items</rm_attribute_name>
+                    <existence>
+                        <lower_included>true</lower_included>
+                        <upper_included>true</upper_included>
+                        <lower_unbounded>false</lower_unbounded>
+                        <upper_unbounded>false</upper_unbounded>
+                        <lower>0</lower>
+                        <upper>1</upper>
+                    </existence>
+                    <match_negated>false</match_negated>
+                    <children xsi:type="C_ARCHETYPE_ROOT">
+                        <rm_type_name>EVALUATION</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>false</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>true</upper_unbounded>
+                            <lower>0</lower>
+                        </occurrences>
+                        <node_id>at0000</node_id>
+                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                            <rm_attribute_name>data</rm_attribute_name>
+                            <existence>
+                                <lower_included>true</lower_included>
+                                <upper_included>true</upper_included>
+                                <lower_unbounded>false</lower_unbounded>
+                                <upper_unbounded>false</upper_unbounded>
+                                <lower>1</lower>
+                                <upper>1</upper>
+                            </existence>
+                            <match_negated>false</match_negated>
+                            <children xsi:type="C_COMPLEX_OBJECT">
+                                <rm_type_name>ITEM_TREE</rm_type_name>
+                                <occurrences>
+                                    <lower_included>true</lower_included>
+                                    <upper_included>true</upper_included>
+                                    <lower_unbounded>false</lower_unbounded>
+                                    <upper_unbounded>false</upper_unbounded>
+                                    <lower>1</lower>
+                                    <upper>1</upper>
+                                </occurrences>
+                                <node_id>at0001</node_id>
+                                <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                                    <rm_attribute_name>items</rm_attribute_name>
+                                    <existence>
+                                        <lower_included>true</lower_included>
+                                        <upper_included>true</upper_included>
+                                        <lower_unbounded>false</lower_unbounded>
+                                        <upper_unbounded>false</upper_unbounded>
+                                        <lower>0</lower>
+                                        <upper>1</upper>
+                                    </existence>
+                                    <match_negated>false</match_negated>
+                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                        <rm_type_name>ELEMENT</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>true</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>false</upper_unbounded>
+                                            <lower>1</lower>
+                                            <upper>1</upper>
+                                        </occurrences>
+                                        <node_id>at0002</node_id>
+                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                            <rm_attribute_name>value</rm_attribute_name>
+                                            <existence>
+                                                <lower_included>true</lower_included>
+                                                <upper_included>true</upper_included>
+                                                <lower_unbounded>false</lower_unbounded>
+                                                <upper_unbounded>false</upper_unbounded>
+                                                <lower>0</lower>
+                                                <upper>1</upper>
+                                            </existence>
+                                            <match_negated>false</match_negated>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>DV_TEXT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>1</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id></node_id>
+                                            </children>
+                                        </attributes>
+                                    </children>
+                                    <children xsi:type="ARCHETYPE_SLOT">
+                                        <rm_type_name>CLUSTER</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>false</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>true</upper_unbounded>
+                                            <lower>0</lower>
+                                        </occurrences>
+                                        <node_id>at0039</node_id>
+                                        <includes>
+                                            <string_expression>archetype_id/value matches {/openEHR-EHR-CLUSTER\.anatomical_location(-[a-zA-Z0-9_]+)*\.v1|openEHR-EHR-CLUSTER\.anatomical_location_circle\.v1|openEHR-EHR-CLUSTER\.anatomical_location_relative(-[a-zA-Z0-9_]+)*\.v2/}</string_expression>
+                                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                                <type>Boolean</type>
+                                                <operator>2007</operator>
+                                                <precedence_overridden>false</precedence_overridden>
+                                                <left_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                                    <reference_type>attribute</reference_type>
+                                                </left_operand>
+                                                <right_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="C_STRING">
+                                                        <pattern>openEHR-EHR-CLUSTER\.anatomical_location(-[a-zA-Z0-9_]+)*\.v1|openEHR-EHR-CLUSTER\.anatomical_location_circle\.v1|openEHR-EHR-CLUSTER\.anatomical_location_relative(-[a-zA-Z0-9_]+)*\.v2</pattern>
+                                                    </item>
+                                                    <reference_type>constraint</reference_type>
+                                                </right_operand>
+                                            </expression>
+                                        </includes>
+                                    </children>
+                                    <children xsi:type="C_ARCHETYPE_ROOT">
+                                        <rm_type_name>CLUSTER</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>true</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>false</upper_unbounded>
+                                            <lower>1</lower>
+                                            <upper>1</upper>
+                                        </occurrences>
+                                        <node_id>at0000</node_id>
+                                        <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                                            <rm_attribute_name>items</rm_attribute_name>
+                                            <existence>
+                                                <lower_included>true</lower_included>
+                                                <upper_included>true</upper_included>
+                                                <lower_unbounded>false</lower_unbounded>
+                                                <upper_unbounded>false</upper_unbounded>
+                                                <lower>1</lower>
+                                                <upper>1</upper>
+                                            </existence>
+                                            <match_negated>false</match_negated>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>ELEMENT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>0</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0001</node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>value</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>0</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                            <rm_attribute_name>defining_code</rm_attribute_name>
+                                                            <existence>
+                                                                <lower_included>true</lower_included>
+                                                                <upper_included>true</upper_included>
+                                                                <lower_unbounded>false</lower_unbounded>
+                                                                <upper_unbounded>false</upper_unbounded>
+                                                                <lower>1</lower>
+                                                                <upper>1</upper>
+                                                            </existence>
+                                                            <match_negated>false</match_negated>
+                                                            <children xsi:type="C_CODE_PHRASE">
+                                                                <rm_type_name>CODE_PHRASE</rm_type_name>
+                                                                <occurrences>
+                                                                    <lower_included>true</lower_included>
+                                                                    <upper_included>true</upper_included>
+                                                                    <lower_unbounded>false</lower_unbounded>
+                                                                    <upper_unbounded>false</upper_unbounded>
+                                                                    <lower>1</lower>
+                                                                    <upper>1</upper>
+                                                                </occurrences>
+                                                                <node_id></node_id>
+                                                                <terminology_id>
+                                                                    <value>local</value>
+                                                                </terminology_id>
+                                                                <code_list>at0008</code_list>
+                                                                <code_list>at0014</code_list>
+                                                                <code_list>at0015</code_list>
+                                                            </children>
+                                                        </attributes>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                            <children xsi:type="ARCHETYPE_SLOT">
+                                                <rm_type_name>CLUSTER</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>false</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>true</upper_unbounded>
+                                                    <lower>0</lower>
+                                                </occurrences>
+                                                <node_id>at0004</node_id>
+                                                <includes>
+                                                    <string_expression>archetype_id/value matches {/.*/}</string_expression>
+                                                    <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                                        <type>Boolean</type>
+                                                        <operator>2007</operator>
+                                                        <precedence_overridden>false</precedence_overridden>
+                                                        <left_operand xsi:type="EXPR_LEAF">
+                                                            <type>String</type>
+                                                            <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                                            <reference_type>attribute</reference_type>
+                                                        </left_operand>
+                                                        <right_operand xsi:type="EXPR_LEAF">
+                                                            <type>String</type>
+                                                            <item xsi:type="C_STRING">
+                                                                <pattern>.*</pattern>
+                                                            </item>
+                                                            <reference_type>constraint</reference_type>
+                                                        </right_operand>
+                                                    </expression>
+                                                </includes>
+                                            </children>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>ELEMENT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>1</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0005</node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>value</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>0</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>DV_DATE_TIME</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>ELEMENT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>0</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0006</node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>value</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>0</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>DV_DATE_TIME</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                            <cardinality>
+                                                <is_ordered>false</is_ordered>
+                                                <is_unique>false</is_unique>
+                                                <interval>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>false</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>true</upper_unbounded>
+                                                    <lower>1</lower>
+                                                </interval>
+                                            </cardinality>
+                                        </attributes>
+                                        <archetype_id>
+                                            <value>openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0</value>
+                                        </archetype_id>
+                                        <term_definitions code="at0000">
+                                            <items id="text">プロブレム・診断の転帰</items>
+                                            <items id="description">プロブレムまたは診断と、それに対する診療の転帰、および、その診療が終わったときの対象者または診療の責任の行き先。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0001">
+                                            <items id="text">転帰</items>
+                                            <items id="description">プロブレムまたは診断、あるいはそれに対する診療が、どう決着したか。</items>
+                                            <items id="comment">コード化することが望ましいため、内部コードを設定した。対象者や診療がどこへ移ったかは「行き先の区分」に、診療をやめた理由は「中止の理由」に記録し、ここには記録しない。「寛解」は「治ゆ」とは別の値で、白血病のように、治ゆではなく寛解と言う病気に使う。寛解の深さを含む、プロブレムまたは診断のいまの臨床的な状態は、CLUSTER.problem_qualifier に記録する。文章のほうが合う転帰は、自由記載でよい。例：咳が続いたが、2 週間後に軽快した。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0002">
+                                            <items id="text">転帰日</items>
+                                            <items id="description">転帰が決まった日、または日時。</items>
+                                            <items id="comment">年だけ、年と月だけなど、一部だけの日付も記録できる。「診療終了日」と同じ日になることが多い。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0003">
+                                            <items id="text">行き先の区分</items>
+                                            <items id="description">この医療提供者による診療が終わったときに、対象者、または診療の責任が移った先の区分。</items>
+                                            <items id="comment">「転帰」とは別に記録する。例：病気は軽快し（転帰）、対象者は慢性期の病院へ転院した（行き先の区分）。この医療提供者のもとで診療が続くとき、対象者が亡くなったときは記録しない。保険請求のように 1 つにまとめた値が要るときは、「転帰」と「行き先の区分」から導く。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0004">
+                                            <items id="text">行き先の詳細</items>
+                                            <items id="description">移った先の具体的な情報（受け入れた医療機関・施設、住所など）。</items>
+                                            <items id="comment">例：受け入れた病院や施設（CLUSTER.organisation）、その住所（CLUSTER.address）、診療や世話を引き継いだ医師や家族（CLUSTER.person）。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0005">
+                                            <items id="text">診療開始日</items>
+                                            <items id="description">このプロブレムまたは診断に対する診療を、医療提供者が始めた日、または日時。</items>
+                                            <items id="comment">この医療提供者が、そのプロブレムまたは診断に対して保険の給付として診療を始めた日である。発症日や臨床的に認識された日時はEVALUATION.problem_diagnosis に記録する。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0006">
+                                            <items id="text">診療終了日</items>
+                                            <items id="description">このプロブレムまたは診断に対する診療を、医療提供者が終えた日、または日時。</items>
+                                            <items id="comment">医療保険上の給付としての診療が終了した日を意味し、病気が治癒した日とは限らない。病気が治癒した日などは EVALUATION.problem_diagnosis に記録する。「転帰日」と同じ日になることが多い。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0007">
+                                            <items id="text">コメント</items>
+                                            <items id="description">ほかの項目に入らない、転帰または行き先についての補足。</items>
+                                            <items id="comment">転帰に至った事情、引き継ぎのために行った調整。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0008">
+                                            <items id="text">治ゆ</items>
+                                            <items id="description">病気が完全に治った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0009">
+                                            <items id="text">軽快</items>
+                                            <items id="description">改善はしたが、完治とまでは至っていない。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0010">
+                                            <items id="text">寛解</items>
+                                            <items id="description">症状と所見は消えているが、再発しうる。白血病のように、治ゆではなく寛解と言う病気に使う。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0011">
+                                            <items id="text">不変</items>
+                                            <items id="description">病気の状態が変わっていない。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0012">
+                                            <items id="text">悪化</items>
+                                            <items id="description">病気が悪くなった。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0013">
+                                            <items id="text">後遺症</items>
+                                            <items id="description">病気は終わったが、後遺症が残った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0014">
+                                            <items id="text">死亡</items>
+                                            <items id="description">対象者が亡くなった。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0015">
+                                            <items id="text">中止</items>
+                                            <items id="description">病気が治る前に、この医療提供者がその診療をやめた（ほかへ引き継いだときを含む）。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0016">
+                                            <items id="text">終了</items>
+                                            <items id="description">病気が治ったかどうかにかかわらず、予定した診療を終えた。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0017">
+                                            <items id="text">継続</items>
+                                            <items id="description">その病気の診療が継続している。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0018">
+                                            <items id="text">否定</items>
+                                            <items id="description">疾患が疑われていたが、その後に否定された。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0019">
+                                            <items id="text">その他</items>
+                                            <items id="description">ほかの値にあてはまらない転帰。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0020">
+                                            <items id="text">不明</items>
+                                            <items id="description">転帰が分からない。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0021">
+                                            <items id="text">中止の理由</items>
+                                            <items id="description">この医療提供者による、プロブレムまたは診断に対する診療が、中止または終了した理由。</items>
+                                            <items id="comment">「転帰」が中止または終了のときに記録する。対象者や診療がどこへ移ったかは、ここではなく「行き先の区分」に記録する。暴力行為などの詳しい経過は、この項目には書かず、「コメント」または別の記録に、事実を中立に書く。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0022">
+                                            <items id="text">自宅等</items>
+                                            <items id="description">自宅、またはそれにあたる住まいに戻った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0023">
+                                            <items id="text">他の医療機関（外来）</items>
+                                            <items id="description">外来・診療所など、ほかの医療提供者に診療を引き継いだ。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0024">
+                                            <items id="text">急性期の病院</items>
+                                            <items id="description">入院のまま、急性期の病院に移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0025">
+                                            <items id="text">回復期リハビリテーションの病院・病棟</items>
+                                            <items id="description">回復期のリハビリテーションを行う病院・病棟に移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0026">
+                                            <items id="text">慢性期の病院</items>
+                                            <items id="description">入院のまま、慢性期の病院・療養病棟に移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0027">
+                                            <items id="text">精神科の病院</items>
+                                            <items id="description">精神科の病院・病棟に移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0028">
+                                            <items id="text">緩和ケア病棟・ホスピス</items>
+                                            <items id="description">緩和ケア病棟またはホスピスに移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0029">
+                                            <items id="text">介護保険施設</items>
+                                            <items id="description">介護老人保健施設、特別養護老人ホーム、介護医療院などに入所した。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0030">
+                                            <items id="text">居住系の施設</items>
+                                            <items id="description">有料老人ホーム、サービス付き高齢者向け住宅、グループホームなどに移った。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0031">
+                                            <items id="text">院内他科転科</items>
+                                            <items id="description">同じ医療提供者の、ほかの診療科に診療の責任を移した（転科）。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0032">
+                                            <items id="text">その他</items>
+                                            <items id="description">ほかの値にあてはまらない行き先。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0033">
+                                            <items id="text">不明</items>
+                                            <items id="description">行き先が分からない。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0034">
+                                            <items id="text">本人・家族の意思</items>
+                                            <items id="description">本人または家族の希望で、診療をやめた。医療者の勧めに反する自己中止・自己退院を含む。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0035">
+                                            <items id="text">受診の途絶</items>
+                                            <items id="description">来院しなくなった、または連絡が取れなくなった。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0036">
+                                            <items id="text">診療関係の破綻</items>
+                                            <items id="description">暴力、暴言、迷惑行為など、対象者の行為のために、診療を続けられなくなった。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0037">
+                                            <items id="text">医療費の不払い</items>
+                                            <items id="description">医療費が支払われないため、診療を続けなかった。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0038">
+                                            <items id="text">医学的判断</items>
+                                            <items id="description">副作用、効果が無い、適応が無くなったなど、医学的な理由で、医療者が診療をやめた。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0039">
+                                            <items id="text">運営上の理由</items>
+                                            <items id="description">担当医の退職、診療科の閉鎖など、医療提供者の事情で、診療をやめた。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0040">
+                                            <items id="text">その他</items>
+                                            <items id="description">ほかの値にあてはまらない理由。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0041">
+                                            <items id="text">不明</items>
+                                            <items id="description">理由が分からない。</items>
+                                        </term_definitions>
+                                    </children>
+                                    <children xsi:type="C_ARCHETYPE_ROOT">
+                                        <rm_type_name>CLUSTER</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>true</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>false</upper_unbounded>
+                                            <lower>0</lower>
+                                            <upper>1</upper>
+                                        </occurrences>
+                                        <node_id>at0000</node_id>
+                                        <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                                            <rm_attribute_name>items</rm_attribute_name>
+                                            <existence>
+                                                <lower_included>true</lower_included>
+                                                <upper_included>true</upper_included>
+                                                <lower_unbounded>false</lower_unbounded>
+                                                <upper_unbounded>false</upper_unbounded>
+                                                <lower>1</lower>
+                                                <upper>1</upper>
+                                            </existence>
+                                            <match_negated>false</match_negated>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>ELEMENT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>0</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0002</node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>value</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>0</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                            <rm_attribute_name>defining_code</rm_attribute_name>
+                                                            <existence>
+                                                                <lower_included>true</lower_included>
+                                                                <upper_included>true</upper_included>
+                                                                <lower_unbounded>false</lower_unbounded>
+                                                                <upper_unbounded>false</upper_unbounded>
+                                                                <lower>1</lower>
+                                                                <upper>1</upper>
+                                                            </existence>
+                                                            <match_negated>false</match_negated>
+                                                            <children xsi:type="C_CODE_PHRASE">
+                                                                <rm_type_name>CODE_PHRASE</rm_type_name>
+                                                                <occurrences>
+                                                                    <lower_included>true</lower_included>
+                                                                    <upper_included>true</upper_included>
+                                                                    <lower_unbounded>false</lower_unbounded>
+                                                                    <upper_unbounded>false</upper_unbounded>
+                                                                    <lower>1</lower>
+                                                                    <upper>1</upper>
+                                                                </occurrences>
+                                                                <node_id></node_id>
+                                                                <terminology_id>
+                                                                    <value>local</value>
+                                                                </terminology_id>
+                                                                <code_list>at0011</code_list>
+                                                                <code_list>at0012</code_list>
+                                                                <code_list>at0013</code_list>
+                                                                <code_list>at0014</code_list>
+                                                                <code_list>at0015</code_list>
+                                                                <code_list>at0016</code_list>
+                                                                <code_list>at0017</code_list>
+                                                            </children>
+                                                        </attributes>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>CLUSTER</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>0</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0003</node_id>
+                                                <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                                                    <rm_attribute_name>items</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>1</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>ELEMENT</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>0</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id>at0005</node_id>
+                                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                            <rm_attribute_name>value</rm_attribute_name>
+                                                            <existence>
+                                                                <lower_included>true</lower_included>
+                                                                <upper_included>true</upper_included>
+                                                                <lower_unbounded>false</lower_unbounded>
+                                                                <upper_unbounded>false</upper_unbounded>
+                                                                <lower>0</lower>
+                                                                <upper>1</upper>
+                                                            </existence>
+                                                            <match_negated>false</match_negated>
+                                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                                <rm_type_name>DV_TEXT</rm_type_name>
+                                                                <occurrences>
+                                                                    <lower_included>true</lower_included>
+                                                                    <upper_included>true</upper_included>
+                                                                    <lower_unbounded>false</lower_unbounded>
+                                                                    <upper_unbounded>false</upper_unbounded>
+                                                                    <lower>1</lower>
+                                                                    <upper>1</upper>
+                                                                </occurrences>
+                                                                <node_id></node_id>
+                                                            </children>
+                                                        </attributes>
+                                                    </children>
+                                                    <cardinality>
+                                                        <is_ordered>false</is_ordered>
+                                                        <is_unique>false</is_unique>
+                                                        <interval>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>false</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>true</upper_unbounded>
+                                                            <lower>1</lower>
+                                                        </interval>
+                                                    </cardinality>
+                                                </attributes>
+                                            </children>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>ELEMENT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>0</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id>at0009</node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>value</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>0</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                                        <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                            <rm_attribute_name>defining_code</rm_attribute_name>
+                                                            <existence>
+                                                                <lower_included>true</lower_included>
+                                                                <upper_included>true</upper_included>
+                                                                <lower_unbounded>false</lower_unbounded>
+                                                                <upper_unbounded>false</upper_unbounded>
+                                                                <lower>1</lower>
+                                                                <upper>1</upper>
+                                                            </existence>
+                                                            <match_negated>false</match_negated>
+                                                            <children xsi:type="C_CODE_PHRASE">
+                                                                <rm_type_name>CODE_PHRASE</rm_type_name>
+                                                                <occurrences>
+                                                                    <lower_included>true</lower_included>
+                                                                    <upper_included>true</upper_included>
+                                                                    <lower_unbounded>false</lower_unbounded>
+                                                                    <upper_unbounded>false</upper_unbounded>
+                                                                    <lower>1</lower>
+                                                                    <upper>1</upper>
+                                                                </occurrences>
+                                                                <node_id></node_id>
+                                                                <terminology_id>
+                                                                    <value>local</value>
+                                                                </terminology_id>
+                                                                <code_list>at0022</code_list>
+                                                                <code_list>at0023</code_list>
+                                                            </children>
+                                                        </attributes>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                            <cardinality>
+                                                <is_ordered>false</is_ordered>
+                                                <is_unique>false</is_unique>
+                                                <interval>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>false</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>true</upper_unbounded>
+                                                    <lower>1</lower>
+                                                </interval>
+                                            </cardinality>
+                                        </attributes>
+                                        <archetype_id>
+                                            <value>openEHR-EHR-CLUSTER.applicable_coverage.v0</value>
+                                        </archetype_id>
+                                        <term_definitions code="at0002">
+                                            <items id="text">適用の区分</items>
+                                            <items id="description">このプロブレム・診断の診療と請求に適用する保険・公費の区分</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0003">
+                                            <items id="text">適用する保険・公費</items>
+                                            <items id="description">このプロブレム・診断に適用する保険または公費。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0005">
+                                            <items id="text">名称</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0006">
+                                            <items id="text">種別</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0007">
+                                            <items id="text">番号</items>
+                                            <items id="description">保険者番号または公費負担者番号。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0008">
+                                            <items id="text">保険情報の記録</items>
+                                            <items id="description">対象者の保険情報の記録へのリンク。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0009">
+                                            <items id="text">職務上の事由</items>
+                                            <items id="description">プロブレム・診断が職務に起因するかどうか。</items>
+                                        </term_definitions>
+                                        <term_definitions code="at0010">
+                                            <items id="text">コメント</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0011">
+                                            <items id="text">保険のみ</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0012">
+                                            <items id="text">公費のみ</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0013">
+                                            <items id="text">保険と公費の併用</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0014">
+                                            <items id="text">労災</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0015">
+                                            <items id="text">自賠責</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0016">
+                                            <items id="text">自費(適用保険なし)</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0017">
+                                            <items id="text">その他</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0018">
+                                            <items id="text">保険</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0019">
+                                            <items id="text">公費</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0020">
+                                            <items id="text">労災</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0021">
+                                            <items id="text">自賠責</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0022">
+                                            <items id="text">職務上</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0023">
+                                            <items id="text">職務外</items>
+                                            <items id="description"></items>
+                                        </term_definitions>
+                                        <term_definitions code="at0000">
+                                            <items id="text">適用保険</items>
+                                            <items id="description">特定のプロブレム・診断の診療に適用される保険と公費。</items>
+                                        </term_definitions>
+                                    </children>
+                                    <children xsi:type="ARCHETYPE_SLOT">
+                                        <rm_type_name>CLUSTER</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>false</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>true</upper_unbounded>
+                                            <lower>0</lower>
+                                        </occurrences>
+                                        <node_id>at0046</node_id>
+                                        <includes>
+                                            <string_expression>archetype_id/value matches {/openEHR-EHR-CLUSTER\.problem_qualifier(-[a-zA-Z0-9_]+)*\.v2/}</string_expression>
+                                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                                <type>Boolean</type>
+                                                <operator>2007</operator>
+                                                <precedence_overridden>false</precedence_overridden>
+                                                <left_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                                    <reference_type>attribute</reference_type>
+                                                </left_operand>
+                                                <right_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="C_STRING">
+                                                        <pattern>openEHR-EHR-CLUSTER\.problem_qualifier(-[a-zA-Z0-9_]+)*\.v2</pattern>
+                                                    </item>
+                                                    <reference_type>constraint</reference_type>
+                                                </right_operand>
+                                            </expression>
+                                        </includes>
+                                    </children>
+                                    <children xsi:type="C_COMPLEX_OBJECT">
+                                        <rm_type_name>ELEMENT</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>true</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>false</upper_unbounded>
+                                            <lower>0</lower>
+                                            <upper>1</upper>
+                                        </occurrences>
+                                        <node_id>at0073</node_id>
+                                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                            <rm_attribute_name>value</rm_attribute_name>
+                                            <existence>
+                                                <lower_included>true</lower_included>
+                                                <upper_included>true</upper_included>
+                                                <lower_unbounded>false</lower_unbounded>
+                                                <upper_unbounded>false</upper_unbounded>
+                                                <lower>0</lower>
+                                                <upper>1</upper>
+                                            </existence>
+                                            <match_negated>false</match_negated>
+                                            <children xsi:type="C_COMPLEX_OBJECT">
+                                                <rm_type_name>DV_CODED_TEXT</rm_type_name>
+                                                <occurrences>
+                                                    <lower_included>true</lower_included>
+                                                    <upper_included>true</upper_included>
+                                                    <lower_unbounded>false</lower_unbounded>
+                                                    <upper_unbounded>false</upper_unbounded>
+                                                    <lower>1</lower>
+                                                    <upper>1</upper>
+                                                </occurrences>
+                                                <node_id></node_id>
+                                                <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                                                    <rm_attribute_name>defining_code</rm_attribute_name>
+                                                    <existence>
+                                                        <lower_included>true</lower_included>
+                                                        <upper_included>true</upper_included>
+                                                        <lower_unbounded>false</lower_unbounded>
+                                                        <upper_unbounded>false</upper_unbounded>
+                                                        <lower>1</lower>
+                                                        <upper>1</upper>
+                                                    </existence>
+                                                    <match_negated>false</match_negated>
+                                                    <children xsi:type="C_CODE_PHRASE">
+                                                        <rm_type_name>CODE_PHRASE</rm_type_name>
+                                                        <occurrences>
+                                                            <lower_included>true</lower_included>
+                                                            <upper_included>true</upper_included>
+                                                            <lower_unbounded>false</lower_unbounded>
+                                                            <upper_unbounded>false</upper_unbounded>
+                                                            <lower>1</lower>
+                                                            <upper>1</upper>
+                                                        </occurrences>
+                                                        <node_id></node_id>
+                                                        <terminology_id>
+                                                            <value>local</value>
+                                                        </terminology_id>
+                                                        <code_list>at0074</code_list>
+                                                        <code_list>at0075</code_list>
+                                                        <code_list>at0076</code_list>
+                                                    </children>
+                                                </attributes>
+                                            </children>
+                                        </attributes>
+                                    </children>
+                                    <cardinality>
+                                        <is_ordered>false</is_ordered>
+                                        <is_unique>false</is_unique>
+                                        <interval>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>false</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>true</upper_unbounded>
+                                            <lower>1</lower>
+                                        </interval>
+                                    </cardinality>
+                                </attributes>
+                            </children>
+                        </attributes>
+                        <attributes xsi:type="C_SINGLE_ATTRIBUTE">
+                            <rm_attribute_name>protocol</rm_attribute_name>
+                            <existence>
+                                <lower_included>true</lower_included>
+                                <upper_included>true</upper_included>
+                                <lower_unbounded>false</lower_unbounded>
+                                <upper_unbounded>false</upper_unbounded>
+                                <lower>0</lower>
+                                <upper>1</upper>
+                            </existence>
+                            <match_negated>false</match_negated>
+                            <children xsi:type="C_COMPLEX_OBJECT">
+                                <rm_type_name>ITEM_TREE</rm_type_name>
+                                <occurrences>
+                                    <lower_included>true</lower_included>
+                                    <upper_included>true</upper_included>
+                                    <lower_unbounded>false</lower_unbounded>
+                                    <upper_unbounded>false</upper_unbounded>
+                                    <lower>1</lower>
+                                    <upper>1</upper>
+                                </occurrences>
+                                <node_id>at0032</node_id>
+                                <attributes xsi:type="C_MULTIPLE_ATTRIBUTE">
+                                    <rm_attribute_name>items</rm_attribute_name>
+                                    <existence>
+                                        <lower_included>true</lower_included>
+                                        <upper_included>true</upper_included>
+                                        <lower_unbounded>false</lower_unbounded>
+                                        <upper_unbounded>false</upper_unbounded>
+                                        <lower>0</lower>
+                                        <upper>1</upper>
+                                    </existence>
+                                    <match_negated>false</match_negated>
+                                    <children xsi:type="ARCHETYPE_SLOT">
+                                        <rm_type_name>CLUSTER</rm_type_name>
+                                        <occurrences>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>false</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>true</upper_unbounded>
+                                            <lower>0</lower>
+                                        </occurrences>
+                                        <node_id>at0071</node_id>
+                                        <includes>
+                                            <string_expression>archetype_id/value matches {/.*/}</string_expression>
+                                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                                <type>Boolean</type>
+                                                <operator>2007</operator>
+                                                <precedence_overridden>false</precedence_overridden>
+                                                <left_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                                    <reference_type>attribute</reference_type>
+                                                </left_operand>
+                                                <right_operand xsi:type="EXPR_LEAF">
+                                                    <type>String</type>
+                                                    <item xsi:type="C_STRING">
+                                                        <pattern>.*</pattern>
+                                                    </item>
+                                                    <reference_type>constraint</reference_type>
+                                                </right_operand>
+                                            </expression>
+                                        </includes>
+                                    </children>
+                                    <cardinality>
+                                        <is_ordered>false</is_ordered>
+                                        <is_unique>false</is_unique>
+                                        <interval>
+                                            <lower_included>true</lower_included>
+                                            <upper_included>false</upper_included>
+                                            <lower_unbounded>false</lower_unbounded>
+                                            <upper_unbounded>true</upper_unbounded>
+                                            <lower>0</lower>
+                                        </interval>
+                                    </cardinality>
+                                </attributes>
+                            </children>
+                        </attributes>
+                        <archetype_id>
+                            <value>openEHR-EHR-EVALUATION.problem_diagnosis.v1</value>
+                        </archetype_id>
+                        <term_definitions code="at0000">
+                            <items id="text">プロブレム・診断</items>
+                            <items id="description">個人の身体的、精神的、および／または社会的なウェルビーイング（幸福・健康）に影響を及ぼす、特定された単一の病状、外傷、障害、またはその他の問題に関する詳細。</items>
+                            <items id="comment">実際には、「プロブレム（problem）」と「診断（diagnosis）」の範囲を明確にして、区別することは容易ではない。本archetypeを用いた臨床記録においては、プロブレムと診断は連続的なものとみなされる。詳細情報や裏付けとなる証拠が充実するにつれて、通常、その項目は「診断」という分類に位置づけられるようになる。&#13;
+&#13;
+Problemの日本語訳出には「問題」「課題」なども考えたが、既に広く「プロブレムリスト」として用語が普及していることから、「プロブレム」を訳語として採用することとした。</items>
+                        </term_definitions>
+                        <term_definitions code="at0001">
+                            <items id="text">structure</items>
+                            <items id="description">@ internal @</items>
+                        </term_definitions>
+                        <term_definitions code="at0002">
+                            <items id="text">プロブレム・診断の名称</items>
+                            <items id="description">特定されたプロブレムや診断の名称。</items>
+                            <items id="comment">プロブレムや診断の名称を可能な限り用語体系(terminology)を用いてコード化することが推奨される。</items>
+                        </term_definitions>
+                        <term_definitions code="at0003">
+                            <items id="text">臨床的に認識された日時</items>
+                            <items id="description">医療従事者によって診断またはプロブレムが認識された実際の日時、あるいは推定される日時。</items>
+                            <items id="comment">日付は一部のみの記載でも許容される。ただし、対象者が1歳未満の場合、正確な年齢を算出（例：意思決定支援に利用する場合など）するためには、完全な日付、あるいは少なくとも「年月」の情報が必要となる。「臨床的に認識された時点の年齢」として記録または取り込まれたデータは、対象者の生年月日を用いて日付に変換する必要がある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0005">
+                            <items id="text">重症度</items>
+                            <items id="description">プロブレムまたは診断の全体的な重症度の評価。</items>
+                            <items id="comment">事前調整コード（precoordinated codes）によってプロブレムや診断の名称に重症度が含まれている場合、このデータエレメントは冗長となる。注：「Specific details（詳細記録）」slotを使用することで、より詳細な重症度分類を記録することが可能である。</items>
+                        </term_definitions>
+                        <term_definitions code="at0009">
+                            <items id="text">臨床的説明</items>
+                            <items id="description">プロブレムまたは診断についての叙述的な説明。</items>
+                            <items id="comment">プロブレムや診断に関する背景や状況（経過、エピソードや症状の増悪、進展状況、その他関連する詳細など）を説明する際に使用する。</items>
+                        </term_definitions>
+                        <term_definitions code="at0012">
+                            <items id="text">身体部位</items>
+                            <items id="description">単純に表現できるプロブレムや診断の部位と特定された身体部位。</items>
+                            <items id="comment">可能な限り、解剖学的部位の名称をTerminologyを用いてコード化することが推奨される。&#13;
+&#13;
+事前に調整された（プリコーディネートされた）解剖学的部位を記録する際には、このデータエレメントを使用する。解剖学的部位の記録要件が実行時にアプリケーションによって決定される場合や、相対的な位置関係などより複雑なモデリングが必要な場合は、このarchetype内の「Structured anatomical location（構造化された解剖学的部位）」スロットにある CLUSTER.anatomical_location または CLUSTER.relative_location を使用すること。このデータエレメントのCardinalityは無制限とされており、複数の部位に発疹があるものの、それ以外の属性がすべて同一であるといった臨床シナリオにも対応可能である。もし解剖学的部位が、事前調整されたコードによって「プロブレム・診断名」に含まれている場合、このデータエレメントは冗長となる。</items>
+                        </term_definitions>
+                        <term_definitions code="at0030">
+                            <items id="text">治癒した日時</items>
+                            <items id="description">医療従事者が判断した、当該プロブレムまたは診断の軽快、治癒または寛解した実際の日時あるいはそう推定された日時。</items>
+                            <items id="comment">日付の一部のみの入力も許容される。ただし、ケアの対象者が1歳未満の場合、正確な年齢計算（意思決定支援に利用する場合など）を行うためには、完全な日付、あるいは少なくとも「年月」の情報が必要となる。「治癒時の年齢（Age at time of resolution）」として記録または取り込まれたデータは、対象者の生年月日を用いて日付に変換する必要がある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0032">
+                            <items id="text">Tree</items>
+                            <items id="description">@ internal @</items>
+                        </term_definitions>
+                        <term_definitions code="at0039">
+                            <items id="text">構造化された身体部位表現</items>
+                            <items id="description">プロブレム・診断名に対する構造化された解剖学的部位表現。</items>
+                            <items id="comment">解剖学的部位の記録要件が実行時にアプリケーションによって決定される場合や、相対的な位置関係などより複雑なモデリングが必要な場合は、このスロットを使用して CLUSTER.anatomical_location または CLUSTER.relative_location archetypeを使用すること。&#13;
+&#13;
+解剖学的部位が「プロブレム・診断」の名称に（事前調整されたコードによって）含まれている場合、このスロットを使用する必要はない。</items>
+                        </term_definitions>
+                        <term_definitions code="at0043">
+                            <items id="text">詳細記録</items>
+                            <items id="description">このプロブレムや診断の固有の属性として、追加で記録する必要がある詳細情報。</items>
+                            <items id="comment">診断のグレードや病期分類に関する構造化された詳細情報（診断基準、分類基準、あるいは「有害事象共通用語規準（CTCAE）」などの公式な重症度評価など）が含まれる場合がある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0046">
+                            <items id="text">状態</items>
+                            <items id="description">診断プロセスのうち、場所、領域、エピソード、またはワークフローに固有の側面に関する構造化された詳細情報。</items>
+                            <items id="comment">状態やコンテキストに関する修飾語の使用には注意が必要である。これらは実際の運用において様々な形で使われており、利用コミュニティ内でその用法が明確に定義されない限り、相互運用性を保証できないためである。例として、状態（active、inactive、resolved、in remission）、進捗状況（initial、interim/working、final）、時間的区分（current、past）、エピソード区分（first、new、ongoing）、入退院状況（admission、discharge）、優先度（primary、secondary）などが挙げられる。</items>
+                        </term_definitions>
+                        <term_definitions code="at0047">
+                            <items id="text">軽症</items>
+                            <items id="description">そのプロブレムや診断は通常の活動を妨げるものではないが、未治療のまま放置すると健康を損なう恐れがある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0048">
+                            <items id="text">中等症</items>
+                            <items id="description">プロブレムや診断された疾患は、通常の活動に支障をきたすか、あるいは放置すれば健康を損なう恐れがある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0049">
+                            <items id="text">重症</items>
+                            <items id="description">そのプロブレムや診断された疾患は、通常の活動を妨げるもの、あるいは放置すれば健康に深刻な悪影響を及ぼすものである。</items>
+                        </term_definitions>
+                        <term_definitions code="at0069">
+                            <items id="text">コメント</items>
+                            <items id="description">他の項目には含まれていない、プロブレムや診断に関する追加の記述。</items>
+                        </term_definitions>
+                        <term_definitions code="at0070">
+                            <items id="text">最終更新日</items>
+                            <items id="description">プロブレムや診断が更新された最終日。</items>
+                        </term_definitions>
+                        <term_definitions code="at0071">
+                            <items id="text">Extension</items>
+                            <items id="description">ローカルコンテンツを捕捉するため、あるいは他の参照モデルや形式手法と整合させるために必要な追加情報。</items>
+                            <items id="comment">例：ローカルな情報要件や、FHIRまたはCIMIの相当するものに適合させるための追加メタデータなど。</items>
+                        </term_definitions>
+                        <term_definitions code="at0072">
+                            <items id="text">経過記載</items>
+                            <items id="description">発症以降のプロブレムまたは診断の経過についての叙述的な説明。</items>
+                        </term_definitions>
+                        <term_definitions code="at0073">
+                            <items id="text">診断確度</items>
+                            <items id="description">診断の確定度。</items>
+                            <items id="comment">代替の値セットが必要な場合は、テンプレート内の DV_TEXT データ型にこれらの値を追加できる。</items>
+                        </term_definitions>
+                        <term_definitions code="at0074">
+                            <items id="text">疑い</items>
+                            <items id="description">確度の低い診断。</items>
+                        </term_definitions>
+                        <term_definitions code="at0075">
+                            <items id="text">推定</items>
+                            <items id="description">確度が高いが確定にまでは至らない診断。</items>
+                        </term_definitions>
+                        <term_definitions code="at0076">
+                            <items id="text">確定</items>
+                            <items id="description">認められた基準に基づいて確定された診断。</items>
+                        </term_definitions>
+                        <term_definitions code="at0077">
+                            <items id="text">発症日時</items>
+                            <items id="description">プロブレムや診断に関する徴候や症状が最初に認められた実際の日時、あるいは推定される日時。</items>
+                            <items id="comment">「発症時年齢」として取得または取り込まれたデータは、対象者の生年月日を用いて日付に変換する必要がある。</items>
+                        </term_definitions>
+                        <term_definitions code="at0078">
+                            <items id="text">原因</items>
+                            <items id="description">プロブレムや診断名の原因、一連の原因またはその発生様式。</items>
+                            <items id="comment">「病因あるいは病因論（aetiology / etiology）」とも呼ばれる。可能であれば、外部用語集によりコード化することが望ましい。</items>
+                        </term_definitions>
+                        <term_definitions code="at0079">
+                            <items id="text">亜型</items>
+                            <items id="description">（該当する場合）診断の特定の亜型やサブタイプ。</items>
+                            <items id="comment">例：ギラン・バレー症候群の亜型である「急性運動性軸索型神経障害（acute motor axonal neuropathy）」。可能な限り、Terminologyを用いて亜型の名称をコーディングすることが推奨される。</items>
+                        </term_definitions>
+                        <term_definitions code="at0080">
+                            <items id="text">影響</items>
+                            <items id="description">特定の患者における健康上のプロブレムの影響に関する総合的な評価。</items>
+                            <items id="comment">同じ診断名で同じ重症度であっても、患者一人ひとりへの影響は異なる。この「関連修飾子（relevance qualifier）」は、患者の特性に応じて、その健康上のプロブレムが及ぼす全体的な影響を調整することを意味する。&#13;
+例えば、同じ診断（例：I度熱傷）を受けた2人の患者がいる。&#13;
+一方は健康な人、もう一方は糖尿病患者とする。&#13;
+糖尿病患者の場合、その健康上のプロブレムが及ぼす影響はより大きくなる（感染リスクの高さや、治癒までの期間の長さなど）。&#13;
+この要素は、臨床的な治療、家庭生活における機能、職業生活など、多岐にわたる影響を考慮に入れることを意図している。</items>
+                        </term_definitions>
+                    </children>
+                    <children xsi:type="ARCHETYPE_SLOT">
+                        <rm_type_name>ACTION</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>false</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>true</upper_unbounded>
+                            <lower>0</lower>
+                        </occurrences>
+                        <node_id>at0002</node_id>
+                        <includes>
+                            <string_expression>archetype_id/value matches {/openEHR-EHR-ACTION\.procedure(-[a-zA-Z0-9_]+)*\.v1/}</string_expression>
+                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                <type>Boolean</type>
+                                <operator>2007</operator>
+                                <precedence_overridden>false</precedence_overridden>
+                                <left_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                    <reference_type>attribute</reference_type>
+                                </left_operand>
+                                <right_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="C_STRING">
+                                        <pattern>openEHR-EHR-ACTION\.procedure(-[a-zA-Z0-9_]+)*\.v1</pattern>
+                                    </item>
+                                    <reference_type>constraint</reference_type>
+                                </right_operand>
+                            </expression>
+                        </includes>
+                    </children>
+                    <children xsi:type="ARCHETYPE_SLOT">
+                        <rm_type_name>EVALUATION</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>false</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>true</upper_unbounded>
+                            <lower>0</lower>
+                        </occurrences>
+                        <node_id>at0003</node_id>
+                        <includes>
+                            <string_expression>archetype_id/value matches {/openEHR-EHR-EVALUATION\.exclusion_global(-[a-zA-Z0-9_]+)*\.v1/}</string_expression>
+                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                <type>Boolean</type>
+                                <operator>2007</operator>
+                                <precedence_overridden>false</precedence_overridden>
+                                <left_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                    <reference_type>attribute</reference_type>
+                                </left_operand>
+                                <right_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="C_STRING">
+                                        <pattern>openEHR-EHR-EVALUATION\.exclusion_global(-[a-zA-Z0-9_]+)*\.v1</pattern>
+                                    </item>
+                                    <reference_type>constraint</reference_type>
+                                </right_operand>
+                            </expression>
+                        </includes>
+                    </children>
+                    <children xsi:type="ARCHETYPE_SLOT">
+                        <rm_type_name>EVALUATION</rm_type_name>
+                        <occurrences>
+                            <lower_included>true</lower_included>
+                            <upper_included>false</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>true</upper_unbounded>
+                            <lower>0</lower>
+                        </occurrences>
+                        <node_id>at0004</node_id>
+                        <includes>
+                            <string_expression>archetype_id/value matches {/openEHR-EHR-EVALUATION\.absence(-[a-zA-Z0-9_]+)*\.v2/}</string_expression>
+                            <expression xsi:type="EXPR_BINARY_OPERATOR">
+                                <type>Boolean</type>
+                                <operator>2007</operator>
+                                <precedence_overridden>false</precedence_overridden>
+                                <left_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema">archetype_id/value</item>
+                                    <reference_type>attribute</reference_type>
+                                </left_operand>
+                                <right_operand xsi:type="EXPR_LEAF">
+                                    <type>String</type>
+                                    <item xsi:type="C_STRING">
+                                        <pattern>openEHR-EHR-EVALUATION\.absence(-[a-zA-Z0-9_]+)*\.v2</pattern>
+                                    </item>
+                                    <reference_type>constraint</reference_type>
+                                </right_operand>
+                            </expression>
+                        </includes>
+                    </children>
+                    <cardinality>
+                        <is_ordered>false</is_ordered>
+                        <is_unique>false</is_unique>
+                        <interval>
+                            <lower_included>true</lower_included>
+                            <upper_included>false</upper_included>
+                            <lower_unbounded>false</lower_unbounded>
+                            <upper_unbounded>true</upper_unbounded>
+                            <lower>1</lower>
+                        </interval>
+                    </cardinality>
+                </attributes>
+                <archetype_id>
+                    <value>openEHR-EHR-SECTION.problem_list.v0</value>
+                </archetype_id>
+                <term_definitions code="at0000">
+                    <items id="text">プロブレムリスト</items>
+                    <items id="description">テンプレート内でプロブレムリストの内容を一貫してモデル化するための枠組み。</items>
+                    <items id="comment">COMPOSITION.problem_list の中で用いることを意図している。</items>
+                </term_definitions>
+                <term_definitions code="at0001">
+                    <items id="text">プロブレム、診断、懸念点、健康上の問題の経過</items>
+                    <items id="description">プロブレム、診断、懸念点、健康上の問題の経過があることを肯定的に述べる記述。</items>
+                </term_definitions>
+                <term_definitions code="at0002">
+                    <items id="text">処置</items>
+                    <items id="description">実施した処置があることを肯定的に述べる記述。</items>
+                </term_definitions>
+                <term_definitions code="at0003">
+                    <items id="text">除外の記述</items>
+                    <items id="description">既知のプロブレム、診断、処置が除外されることを明示的に述べる記述。</items>
+                    <items id="comment">例：「プロブレムや診断なし」「手術や処置なし」。</items>
+                </term_definitions>
+                <term_definitions code="at0004">
+                    <items id="text">欠落情報</items>
+                    <items id="description">プロブレム、診断、処置について、得られる情報がないことを明示的に述べる記述。</items>
+                    <items id="comment">例：「処置に関する情報なし」。</items>
+                </term_definitions>
+            </children>
+            <cardinality>
+                <is_ordered>false</is_ordered>
+                <is_unique>false</is_unique>
+                <interval>
+                    <lower_included>true</lower_included>
+                    <upper_included>false</upper_included>
+                    <lower_unbounded>false</lower_unbounded>
+                    <upper_unbounded>true</upper_unbounded>
+                    <lower>1</lower>
+                </interval>
+            </cardinality>
+        </attributes>
+        <archetype_id>
+            <value>openEHR-EHR-COMPOSITION.problem_list.v2</value>
+        </archetype_id>
+        <template_id>
+            <value>jp_problem_list</value>
+        </template_id>
+        <term_definitions code="at0000">
+            <items id="text">プロブレムリスト</items>
+            <items id="description">ケア対象者に対する臨床上の意思決定やケアの提供に影響することがある診断、プロブレム、処置を任意に組み合わせ、永続的に管理する一覧。</items>
+        </term_definitions>
+        <term_definitions code="at0006">
+            <items id="text">Tree</items>
+            <items id="description">@ internal @</items>
+        </term_definitions>
+        <term_definitions code="at0008">
+            <items id="text">Extension</items>
+            <items id="description">ローカルな文脈を取り込むため、または他の参照モデルや形式手法と整合させるために必要な追加情報。</items>
+            <items id="comment">例：院内の部門情報や、FHIRまたはCIMIの相当するものに適合させるための追加メタデータなど。</items>
+        </term_definitions>
+    </definition>
+    <ontology archetype_id="openEHR-EHR-COMPOSITION.problem_list.v2">
+        <term_definitions language="en">
+            <items code="at0000">
+                <items id="text">jp_problem_list</items>
+                <items id="description">A persistent and managed list of any combination of diagnoses, problems and/or procedures that may influence clinical decision-making and care provision for the subject of care.</items>
+            </items>
+            <items code="at0006">
+                <items id="text">Tree</items>
+                <items id="description">@ internal @</items>
+            </items>
+            <items code="at0008">
+                <items id="text">Extension</items>
+                <items id="description">Additional information required to capture local context or to align with other reference models/formalisms.</items>
+                <items id="comment">For example: Local hospital departmental infomation or additional metadata to align with FHIR or CIMI equivalents.</items>
+            </items>
+        </term_definitions>
+    </ontology>
+    <component_ontologies archetype_id="openEHR-EHR-SECTION.problem_list.v0">
+        <term_definitions language="en">
+            <items code="at0000">
+                <items id="text">Problem list</items>
+                <items id="description">Framework for consistent modelling of content within a template for a Problem list.</items>
+                <items id="comment">Intended to be used within the COMPOSITION.problem_list.</items>
+            </items>
+            <items code="at0001">
+                <items id="text">Problems, diagnoses, concerns or health issue threads</items>
+                <items id="description">Positive statements about the presence of problems, diagnoses, concerns or health issue threads.</items>
+            </items>
+            <items code="at0002">
+                <items id="text">Procedures</items>
+                <items id="description">Positive statements about the presence of procedures that have been performed.</items>
+            </items>
+            <items code="at0003">
+                <items id="text">Exclusion statement</items>
+                <items id="description">A positive statement about the exclusion of known problems, diagnoses and procedures.</items>
+                <items id="comment">For example: "No problems or diagnoses" or No operations or procedures".</items>
+            </items>
+            <items code="at0004">
+                <items id="text">Absent information</items>
+                <items id="description">A positive statement that no information is available about problems, diagnoses or procedures.</items>
+                <items id="comment">For example: "No information available concerning procedures".</items>
+            </items>
+        </term_definitions>
+    </component_ontologies>
+    <component_ontologies archetype_id="openEHR-EHR-EVALUATION.problem_diagnosis.v1">
+        <term_definitions language="en">
+            <items code="at0000">
+                <items id="text">Problem/Diagnosis</items>
+                <items id="description">Details about a single identified health condition, injury, disability or any other issue which impacts on the physical, mental and/or social well-being of an individual.</items>
+                <items id="comment">Clear delineation between the scope of a problem versus a diagnosis is not easy to achieve in practice. For the purposes of clinical documentation with this archetype, problem and diagnosis are regarded as a continuum, with increasing levels of detail and supportive evidence usually providing weight towards the label of 'diagnosis'.</items>
+            </items>
+            <items code="at0001">
+                <items id="text">structure</items>
+                <items id="description">@ internal @</items>
+            </items>
+            <items code="at0002">
+                <items id="text">Problem/Diagnosis name</items>
+                <items id="description">Identification of the problem or diagnosis, by name.</items>
+                <items id="comment">Coding of the name of the problem or diagnosis with a terminology is preferred, where possible.</items>
+            </items>
+            <items code="at0003">
+                <items id="text">Date/time clinically recognised</items>
+                <items id="description">Estimated or actual date/time the diagnosis or problem was recognised by a healthcare professional.</items>
+                <items id="comment">Partial dates are acceptable. If the subject of care is under the age of one year, then the complete date or a minimum of the month and year is necessary to enable accurate age calculations - for example, if used to drive decision support. Data captured/imported as "Age at time of clinical recognition" should be converted to a date using the subject's date of birth.</items>
+            </items>
+            <items code="at0005">
+                <items id="text">Severity</items>
+                <items id="description">An assessment of the overall severity of the problem or diagnosis.</items>
+                <items id="comment">If severity is included in the Problem/diagnosis name via precoordinated codes, this data element becomes redundant. Note: more specific grading of severity can be recorded using the Specific details SLOT.</items>
+            </items>
+            <items code="at0009">
+                <items id="text">Clinical description</items>
+                <items id="description">Narrative description about the problem or diagnosis.</items>
+                <items id="comment">Use to provide background and context, including evolution, episodes or exacerbations, progress and any other relevant details, about the problem or diagnosis.</items>
+            </items>
+            <items code="at0012">
+                <items id="text">Body site</items>
+                <items id="description">Identification of a simple body site for the location of the problem or diagnosis.</items>
+                <items id="comment">Coding of the name of the anatomical location with a terminology is preferred, where possible.&#13;
+Use this data element to record precoordinated anatomical locations. If the requirements for recording the anatomical location are determined at run-time by the application or require more complex modelling such as relative locations then use the CLUSTER.anatomical_location or CLUSTER.relative_location within the 'Structured anatomical location' SLOT in this archetype. Occurrences for this data element are unbounded to allow for clinical scenarios such as describing a rash in multiple locations but where all of the other attributes are identical. If the anatomical location is included in the Problem/diagnosis name via precoordinated codes, this data element becomes redundant.</items>
+            </items>
+            <items code="at0030">
+                <items id="text">Date/time of resolution</items>
+                <items id="description">Estimated or actual date/time of resolution or remission for this problem or diagnosis, as determined by a healthcare professional.</items>
+                <items id="comment">Partial dates are acceptable. If the subject of care is under the age of one year, then the complete date or a minimum of the month and year is necessary to enable accurate age calculations - for example, if used to drive decision support. Data captured/imported as "Age at time of resolution" should be converted to a date using the subject's date of birth.&#13;
+</items>
+            </items>
+            <items code="at0032">
+                <items id="text">Tree</items>
+                <items id="description">@ internal @</items>
+            </items>
+            <items code="at0039">
+                <items id="text">Structured body site</items>
+                <items id="description">A structured anatomical location for the problem or diagnosis.</items>
+                <items id="comment">Use this SLOT to insert the CLUSTER.anatomical_location or CLUSTER.relative_location archetypes if the requirements for recording the anatomical location are determined at run-time by the application or require more complex modelling such as relative locations.&#13;
+&#13;
+If the anatomical location is included in the Problem/diagnosis name via precoordinated codes, use of this SLOT becomes redundant.</items>
+            </items>
+            <items code="at0043">
+                <items id="text">Specific details</items>
+                <items id="description">Details that are additionally required to record as unique attributes of this problem or diagnosis.</items>
+                <items id="comment">May include structured detail about the grading or staging of the diagnosis; diagnostic criteria, classification criteria or formal severity assessments such as Common Terminology Criteria for Adverse Events.</items>
+            </items>
+            <items code="at0046">
+                <items id="text">Status</items>
+                <items id="description">Structured details for location-, domain-, episode- or workflow-specific aspects of the diagnostic process.</items>
+                <items id="comment">Use status or context qualifiers with care, as they are variably used in practice and interoperability cannot be assured unless usage is clearly defined with the community of use. For example: active status - active, inactive, resolved, in remission; evolution status - initial, interim/working, final; temporal status - current, past; episodicity status - first, new, ongoing; admission status - admission, discharge; or priority status - primary, secondary.</items>
+            </items>
+            <items code="at0047">
+                <items id="text">Mild</items>
+                <items id="description">The problem or diagnosis does not interfere with normal activity or may cause damage to health if left untreated.</items>
+            </items>
+            <items code="at0048">
+                <items id="text">Moderate</items>
+                <items id="description">The problem or diagnosis causes interference with normal activity or will damage health if left untreated.</items>
+            </items>
+            <items code="at0049">
+                <items id="text">Severe</items>
+                <items id="description">The problem or diagnosis prevents normal activity or will seriously damage health if left untreated.</items>
+            </items>
+            <items code="at0069">
+                <items id="text">Comment</items>
+                <items id="description">Additional narrative about the problem or diagnosis not captured in other fields.</items>
+            </items>
+            <items code="at0070">
+                <items id="text">Last updated</items>
+                <items id="description">The date this problem or diagnosis was last updated.</items>
+            </items>
+            <items code="at0071">
+                <items id="text">Extension</items>
+                <items id="description">Additional information required to capture local content or to align with other reference models/formalisms.</items>
+                <items id="comment">For example: local information requirements or additional metadata to align with FHIR or CIMI equivalents.</items>
+            </items>
+            <items code="at0072">
+                <items id="text">Course description</items>
+                <items id="description">Narrative description about the course of the problem or diagnosis since onset.</items>
+            </items>
+            <items code="at0073">
+                <items id="text">Diagnostic certainty</items>
+                <items id="description">The level of confidence in the identification of the diagnosis.</items>
+                <items id="comment">If an alternative valueset is required, these values can be added to the DV_TEXT data type in a template.</items>
+            </items>
+            <items code="at0074">
+                <items id="text">Suspected</items>
+                <items id="description">The diagnosis has been identified with a low level of certainty.</items>
+            </items>
+            <items code="at0075">
+                <items id="text">Probable</items>
+                <items id="description">The diagnosis has been identified with a high level of certainty.</items>
+            </items>
+            <items code="at0076">
+                <items id="text">Confirmed</items>
+                <items id="description">The diagnosis has been confirmed against recognised criteria.</items>
+            </items>
+            <items code="at0077">
+                <items id="text">Date/time of onset</items>
+                <items id="description">Estimated or actual date/time that signs or symptoms of the problem/diagnosis were first observed.</items>
+                <items id="comment">Data captured/imported as "Age at onset" should be converted to a date using the subject's date of birth.</items>
+            </items>
+            <items code="at0078">
+                <items id="text">Cause</items>
+                <items id="description">A cause, set of causes, or manner of causation of the problem or diagnosis.</items>
+                <items id="comment">Also known as 'aetiology' or 'etiology'. Coding with an external terminology is preferred, where possible.</items>
+            </items>
+            <items code="at0079">
+                <items id="text">Variant</items>
+                <items id="description">Specific variant or subtype of the Diagnosis, if relevant.</items>
+                <items id="comment">For example: 'acute motor axonal neuropathy' as a variant of Guillain-Barre Syndrome. Coding of the name of the variant with a terminology is preferred, where possible.</items>
+            </items>
+            <items code="at0080">
+                <items id="text">Impact</items>
+                <items id="description">Overall assessment of the impact of a health problem for the specific patient.</items>
+                <items id="comment">The same diagnosis, with the same severity, has a different impact on each patient. This relevance qualifier implies adjusting the overall impact of that health problem according to the patient's characteristics.&#13;
+For example: Two patients have the same diagnosis. First-degree burn.&#13;
+One is a healthy person, the other is a diabetic patient.&#13;
+The impact for that problem in a diabetic patient is HIGHER (more risk of infection..., longuer time healing).&#13;
+This element is meant to allow for multiple types of impact, including but not limited to: clinical treatment, home functioning, work life.</items>
+            </items>
+        </term_definitions>
+    </component_ontologies>
+    <component_ontologies archetype_id="openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0">
+        <term_definitions language="en">
+            <items code="at0000">
+                <items id="text">Problem/Diagnosis outcome</items>
+                <items id="description">The outcome of a problem or diagnosis and of the care provided for it, and the destination of the individual, or of responsibility for their care, when that care ended.</items>
+            </items>
+            <items code="at0001">
+                <items id="text">Outcome</items>
+                <items id="description">How the problem or diagnosis, or the care provided for it, was concluded.</items>
+                <items id="comment">Coding with the internal value set is preferred. Record where the individual or their care moved in 'Destination category', and why care was discontinued in 'Reason care discontinued', not here. 'In remission' is distinct from 'Cured': use it for conditions, such as leukaemia, that are described as in remission rather than cured. The current clinical status of the problem or diagnosis, including the depth of remission, is recorded in CLUSTER.problem_qualifier. Free text may be used where the outcome is better expressed as narrative, for example: 'The cough persisted but improved after two weeks'.</items>
+            </items>
+            <items code="at0002">
+                <items id="text">Date of outcome</items>
+                <items id="description">The date, or date and time, when the outcome was determined.</items>
+                <items id="comment">Partial dates are allowed, for example only a year, or a year and month. This will often be the same as 'Date care ended'.</items>
+            </items>
+            <items code="at0003">
+                <items id="text">Destination category</items>
+                <items id="description">The category of place or provider to which the individual, or the responsibility for their care, moved when care for the problem or diagnosis by this healthcare provider ended.</items>
+                <items id="comment">Record independently of 'Outcome'. For example, the condition may have improved (Outcome) while the individual was transferred to a long-term care hospital (Destination category). Do not record when care for the problem or diagnosis continues with this healthcare provider, or when the individual has died. Where a single combined value is required, for example in health insurance claims, derive it from 'Outcome' and 'Destination category'.</items>
+            </items>
+            <items code="at0004">
+                <items id="text">Destination details</items>
+                <items id="description">Details of the specific destination, such as the receiving organisation or address.</items>
+                <items id="comment">For example, the receiving hospital or care facility (CLUSTER.organisation), its address (CLUSTER.address), or the clinician or family member who takes over care (CLUSTER.person).</items>
+            </items>
+            <items code="at0005">
+                <items id="text">Date care started</items>
+                <items id="description">The date, or date and time, when care for this problem or diagnosis was started by the healthcare provider.</items>
+                <items id="comment">This is not the date of onset or the date of clinical recognition of the condition, which are recorded in EVALUATION.problem_diagnosis. It is the date when this healthcare provider started care for the problem or diagnosis as a benefit covered by health insurance.</items>
+            </items>
+            <items code="at0006">
+                <items id="text">Date care ended</items>
+                <items id="description">The date, or date and time, when care for this problem or diagnosis was ended by the healthcare provider.</items>
+                <items id="comment">This is not necessarily the date of resolution of the condition, which is recorded in EVALUATION.problem_diagnosis. It will often be the same as 'Date of outcome'. It means the date when care for the problem or diagnosis as a benefit covered by health insurance ended.</items>
+            </items>
+            <items code="at0007">
+                <items id="text">Comment</items>
+                <items id="description">Additional narrative about the outcome or destination not captured in other fields.</items>
+                <items id="comment">For example, the circumstances leading to the outcome, or arrangements made for continuing care.</items>
+            </items>
+            <items code="at0008">
+                <items id="text">Cured</items>
+                <items id="description">The condition has resolved completely.</items>
+            </items>
+            <items code="at0009">
+                <items id="text">Improved</items>
+                <items id="description">The condition has improved but has not resolved.</items>
+            </items>
+            <items code="at0010">
+                <items id="text">In remission</items>
+                <items id="description">Signs and symptoms have disappeared, but the condition may recur. Use for conditions, such as leukaemia, that are described as in remission rather than cured.</items>
+            </items>
+            <items code="at0011">
+                <items id="text">Unchanged</items>
+                <items id="description">The condition has not changed.</items>
+            </items>
+            <items code="at0012">
+                <items id="text">Worsened</items>
+                <items id="description">The condition has become worse.</items>
+            </items>
+            <items code="at0013">
+                <items id="text">Resolved with sequelae</items>
+                <items id="description">The condition has ended, leaving lasting after-effects.</items>
+            </items>
+            <items code="at0014">
+                <items id="text">Died</items>
+                <items id="description">The individual has died.</items>
+            </items>
+            <items code="at0015">
+                <items id="text">Discontinued</items>
+                <items id="description">Care for the condition by this provider was stopped before the condition resolved, including when care was handed over to another provider.</items>
+            </items>
+            <items code="at0016">
+                <items id="text">Completed</items>
+                <items id="description">The planned care for the condition was completed, whether or not the condition resolved.</items>
+            </items>
+            <items code="at0017">
+                <items id="text">Ongoing</items>
+                <items id="description">Care for the condition is continuing.</items>
+            </items>
+            <items code="at0018">
+                <items id="text">Ruled out</items>
+                <items id="description">The suspected condition was found not to be present.</items>
+            </items>
+            <items code="at0019">
+                <items id="text">Other</items>
+                <items id="description">An outcome not covered by the other values.</items>
+            </items>
+            <items code="at0020">
+                <items id="text">Unknown</items>
+                <items id="description">The outcome is not known.</items>
+            </items>
+            <items code="at0021">
+                <items id="text">Reason care discontinued</items>
+                <items id="description">The reason why care for the problem or diagnosis by this healthcare provider was discontinued or ended.</items>
+                <items id="comment">Record when 'Outcome' is 'Discontinued' or 'Completed'. Record where the individual or their care moved in 'Destination category', not here. Do not record a detailed account of events, for example of violent behaviour, in this element; record it in 'Comment' or in a separate record, using neutral and factual wording.</items>
+            </items>
+            <items code="at0022">
+                <items id="text">Home</items>
+                <items id="description">The individual returned to their own home or an equivalent place of residence.</items>
+            </items>
+            <items code="at0023">
+                <items id="text">Another healthcare provider (outpatient)</items>
+                <items id="description">Care was handed over to another healthcare provider for outpatient or primary care.</items>
+            </items>
+            <items code="at0024">
+                <items id="text">Acute care hospital</items>
+                <items id="description">The individual was transferred as an inpatient to an acute care hospital.</items>
+            </items>
+            <items code="at0025">
+                <items id="text">Rehabilitation hospital or unit</items>
+                <items id="description">The individual was transferred to a hospital or unit providing post-acute rehabilitation.</items>
+            </items>
+            <items code="at0026">
+                <items id="text">Long-term care hospital</items>
+                <items id="description">The individual was transferred as an inpatient to a long-term care hospital or unit.</items>
+            </items>
+            <items code="at0027">
+                <items id="text">Psychiatric hospital</items>
+                <items id="description">The individual was transferred to a psychiatric hospital or unit.</items>
+            </items>
+            <items code="at0028">
+                <items id="text">Hospice or palliative care unit</items>
+                <items id="description">The individual was transferred to a hospice or palliative care unit.</items>
+            </items>
+            <items code="at0029">
+                <items id="text">Long-term care facility</items>
+                <items id="description">The individual was admitted to a nursing or long-term care facility.</items>
+            </items>
+            <items code="at0030">
+                <items id="text">Residential care</items>
+                <items id="description">The individual moved to a residential setting with care or support services.</items>
+            </items>
+            <items code="at0031">
+                <items id="text">Another department of this provider</items>
+                <items id="description">Responsibility for care of the problem was transferred to another department or service of the same provider.</items>
+            </items>
+            <items code="at0032">
+                <items id="text">Other</items>
+                <items id="description">A destination not covered by the other values.</items>
+            </items>
+            <items code="at0033">
+                <items id="text">Unknown</items>
+                <items id="description">The destination is not known.</items>
+            </items>
+            <items code="at0034">
+                <items id="text">Patient or family decision</items>
+                <items id="description">Care was discontinued at the request of the individual or their family, including self-discharge against medical advice.</items>
+            </items>
+            <items code="at0035">
+                <items id="text">Loss to follow-up</items>
+                <items id="description">The individual stopped attending or could no longer be contacted.</items>
+            </items>
+            <items code="at0036">
+                <items id="text">Breakdown of the care relationship</items>
+                <items id="description">Care could not be continued because of the individual's conduct, such as violence, verbal abuse or other disruptive behaviour.</items>
+            </items>
+            <items code="at0037">
+                <items id="text">Unpaid medical fees</items>
+                <items id="description">Care was not continued because medical fees remained unpaid.</items>
+            </items>
+            <items code="at0038">
+                <items id="text">Clinical decision</items>
+                <items id="description">The clinician stopped care for clinical reasons, for example adverse effects, lack of effect, or the indication no longer applying.</items>
+            </items>
+            <items code="at0039">
+                <items id="text">Administrative reason</items>
+                <items id="description">Care was discontinued for reasons of the healthcare provider, for example departure of the responsible clinician or closure of a service.</items>
+            </items>
+            <items code="at0040">
+                <items id="text">Other</items>
+                <items id="description">A reason not covered by the other values.</items>
+            </items>
+            <items code="at0041">
+                <items id="text">Unknown</items>
+                <items id="description">The reason is not known.</items>
+            </items>
+        </term_definitions>
+    </component_ontologies>
+    <component_ontologies archetype_id="openEHR-EHR-CLUSTER.applicable_coverage.v0">
+        <term_definitions language="en">
+            <items code="at0002">
+                <items id="text">Coverage category</items>
+                <items id="description">The category of coverage under which this problem or diagnosis is treated and billed.</items>
+            </items>
+            <items code="at0003">
+                <items id="text">Applied coverage</items>
+                <items id="description">An insurance or public subsidy applied to this problem or diagnosis.</items>
+            </items>
+            <items code="at0005">
+                <items id="text">Name</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0006">
+                <items id="text">Type</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0007">
+                <items id="text">Identifier</items>
+                <items id="description">The insurer number or public subsidy payer number.</items>
+            </items>
+            <items code="at0008">
+                <items id="text">Coverage record</items>
+                <items id="description">A link to the coverage record of the individual.</items>
+            </items>
+            <items code="at0009">
+                <items id="text">Occupational causation</items>
+                <items id="description">Whether the problem or diagnosis arose from work.</items>
+            </items>
+            <items code="at0010">
+                <items id="text">Comment</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0011">
+                <items id="text">Insurance only</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0012">
+                <items id="text">Public subsidy only</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0013">
+                <items id="text">Insurance with public subsidy</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0014">
+                <items id="text">Workers' compensation</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0015">
+                <items id="text">Motor vehicle liability insurance</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0016">
+                <items id="text">Self-pay (no coverage)</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0017">
+                <items id="text">Other</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0018">
+                <items id="text">Insurance</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0019">
+                <items id="text">Public subsidy</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0020">
+                <items id="text">Workers' compensation</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0021">
+                <items id="text">Motor vehicle liability insurance</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0022">
+                <items id="text">Work-related</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0023">
+                <items id="text">Not work-related</items>
+                <items id="description"></items>
+            </items>
+            <items code="at0000">
+                <items id="text">Applicable coverage</items>
+                <items id="description">The insurance and public subsidy that apply to the care of a specific problem or diagnosis.</items>
+            </items>
+        </term_definitions>
+    </component_ontologies>
+</template>

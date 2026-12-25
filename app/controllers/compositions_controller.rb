@@ -44,7 +44,7 @@ class CompositionsController < ApplicationController
     commit = Opt::RmCompositionCommitter.call(@template, values, ehr: ehr, uid: previous.uid,
                                                                 recorded_at: Opt::RecordedTime.of(previous.rm_composition))
     composition = @template.compositions.create!(rm_composition: commit.canonical_hash, uid: commit.uid)
-    redirect_to composition_path(composition), notice: "修正しました"
+    redirect_to form1_return_path(ehr) || composition_path(composition), notice: "修正しました"
   end
 
   def create
@@ -79,7 +79,7 @@ class CompositionsController < ApplicationController
       rm_composition: commit.canonical_hash,
       uid: commit.uid
     )
-    redirect_to after_save_path(composition), notice: "保存しました"
+    redirect_to form1_return_path(current_ehr) || after_save_path(composition), notice: "保存しました"
   end
 
   # 削除（skoba/anlage#140）。gem の REST の DELETE（openehr-rails 0.9.0 openehr_api/compositions_controller.rb:57-65）と
@@ -99,6 +99,11 @@ class CompositionsController < ApplicationController
   end
 
   private
+
+  # 1 号用紙から開いた帳票（next=form1。skoba/anlage#365）は、保存した記録の患者の 1 号用紙に戻る。受けるのは決まった値だけ
+  def form1_return_path(ehr)
+    form1_patient_path(ehr.ehr_id) if ehr && params[:next] == ApplicationHelper::NEXT_FORM1
+  end
 
   # skoba/anlage#294: 定義の組のボタン（via の印）から開いた帳票は、保存のあと、そのボタンの then へ。
   # 試しの表示（下書き）の then の画面は、試しの表示のまま。引けなければ、記録の画面

@@ -29,6 +29,10 @@
   <% if @composition.nil? && params[:via].present? %>
     <%= hidden_field_tag :via, params[:via] %>
   <% end %>
+  <%# skoba/anlage#365: 1 号用紙から開いた帳票の印。保存のあと、1 号用紙に戻る %>
+  <% if params[:next] == ApplicationHelper::NEXT_FORM1 %>
+    <%= hidden_field_tag :next, ApplicationHelper::NEXT_FORM1, id: nil %>
+  <% end %>
   <% Opt::FormLayout.call(@template).each do |node| %>
     <%= render "forms/root_group", node: node %>
   <% end %>

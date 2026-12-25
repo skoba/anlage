@@ -29,7 +29,8 @@ module Opt
     def keys_for(field, entry, entry_index)
       sections(field) +
         [ [ [ :entry, entry_index ], entry["label"] || entry["concept"] ] ] +
-        Array(field["root_chain"]).map { |root| [ [ :root, root["archetype_id"], root["index"] ], root["label"] ] }
+        Array(field["root_chain"]).map { |root| [ [ :root, root["archetype_id"], root["index"] ], root["label"] ] } +
+        (field["inner_clusters"] || {}).map { |node_id, label| [ [ :cluster, node_id ], label ] }
     end
 
     # field の path の中の SECTION（外側から）。名前は web_template["section_labels"]（#80）

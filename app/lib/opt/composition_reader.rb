@@ -46,7 +46,7 @@ module Opt
           # 埋め込み CLUSTER 一段（#38／#39）: field の archetype_id が entry と異なるときは、
           # その archetype_node_id を持つ CLUSTER の items から探す
           scope = if field["archetype_id"] && field["archetype_id"] != entry["archetype_id"]
-                    items&.find { |i| i["archetype_node_id"] == field["archetype_id"] }&.dig("items")
+                    inner_scope(field, items&.find { |i| i["archetype_node_id"] == field["archetype_id"] }&.dig("items"))
           else
                     items
           end
@@ -65,6 +65,13 @@ module Opt
     end
 
     private
+
+    # ルートの中の at-code の CLUSTER を、path の並びどおりに降りる（skoba/anlage#365）
+    def inner_scope(field, items)
+      inside_root = field["path"].to_s.rpartition("[openEHR-").last
+      node_ids = inside_root.scan(/\[(at[\d.]+)\]/).flatten[0...-1]
+      node_ids.inject(items) { |scope, node_id| scope&.find { |i| i["archetype_node_id"] == node_id }&.dig("items") }
+    end
 
     # SECTION は items を辿って、配下の ENTRY を平らに並べる（skoba/anlage#80）
     def content_entries(content_items)
