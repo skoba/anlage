@@ -13,3 +13,18 @@ lab_table:
   archetype_id: openEHR-EHR-CLUSTER.laboratory_test_analyte.v1
   name: at0024
   value: at0001
+# 1 号用紙の中段（skoba/anlage#365、docs/design/form1-disease-list-plan.md 3 節）。傷病名は problem_diagnosis、
+# 開始・終了・転帰は転帰の CLUSTER（openehr-templates-jp の openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0.adl）
+form1:
+  problem:
+    archetype_id: openEHR-EHR-EVALUATION.problem_diagnosis.v1
+    diagnosis: at0002
+    certainty: at0073
+    suspected: at0074
+  outcome:
+    archetype_id: openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0
+    outcome: at0001
+    started: at0005
+    ended: at0006
+    # 様式の転帰の 3 つ。ほかの値は、記録の文字のまま出す
+    labels: { at0008: 治ゆ, at0014: 死亡, at0015: 中止 }

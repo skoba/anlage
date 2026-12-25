@@ -19,6 +19,9 @@
 <%# R-20261127-9: 問いに EHR ID を入れた状態で AQL 照会を開く（実行は画面のボタン）。文言は docs/demo/ui-vocabulary.md %>
 <p><%= link_to "この患者の記録を AQL で引く", patient_records_aql_path(@patient), id: "patient_aql" %></p>
 
+<%# skoba/anlage#365: 1 号用紙の中段（傷病名欄） %>
+<p><%= link_to "1 号用紙（傷病名）", form1_patient_path(@patient.ehr_id), id: "form1_link" %></p>
+
 <%= render "patients/chart", definition: @definition, chart: @chart, patient: @patient, originals: @originals, records: @records %>
 
 <%= button_to "この患者を選ぶ", select_patient_path(@patient.ehr_id) %>

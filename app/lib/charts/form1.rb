@@ -1,0 +1,76 @@
+module Charts
+  # 1 号用紙（様式第一号(一)の 1）の中段の行（skoba/anlage#365、docs/design/form1-disease-list-plan.md）。
+  # 患者の記録（最新の版、削除済みを除く）の problem_diagnosis 1 つを 1 行にする。臨床のプロブレムリストと分けるため、
+  # 転帰の CLUSTER を持つものと、その CLUSTER を持つテンプレートで書かれたものだけを出す。
+  # 値は記録の canonical から直に読む（テンプレートが未登録の記録も出る）。at-code は config/chart_defaults.yml
+  class Form1
+    # started・ended は表示の文字（日付）。無ければ nil
+    Disease = Data.define(:record, :name, :suspected, :started, :ended, :outcome)
+
+    def self.call(ehr) = new(ehr).call
+
+    # 病名登録の帳票に使えるテンプレート: 有効で、保存でき、転帰の CLUSTER を持つもの
+    def self.registration_templates
+      Template.active.order(:id).select { !_1.preview_only? && outcome_fields?(_1) }
+    end
+
+    def self.outcome_fields?(template)
+      template.fields.any? { _1["archetype_id"] == defaults.dig("outcome", "archetype_id") }
+    end
+
+    def self.defaults = Rules.defaults.fetch("form1")
+
+    def initialize(ehr)
+      @ehr = ehr
+      @problem = self.class.defaults.fetch("problem")
+      @outcome = self.class.defaults.fetch("outcome")
+      # 置き換えられた版で書いた記録も、同じ template_id なので当たる
+      @template_ids = self.class.registration_templates.map(&:template_id)
+    end
+
+    def call
+      records = OpenehrRails::Rm::Composition.latest.not_deleted.where(ehr: @ehr).order(:id)
+      diseases = records.flat_map { |record| problems(record.to_canonical_hash["content"]).filter_map { disease(record, _1) } }
+      # 日付の文字は ISO なので、文字の順が時の順。同じ日は登録の順
+      diseases.each_with_index.sort_by { |disease, index| [ disease.started ? 0 : 1, disease.started.to_s, index ] }.map(&:first)
+    end
+
+    private
+
+    def problems(items)
+      Array(items).flat_map do |item|
+        next problems(item["items"]) if item["_type"] == "SECTION"
+
+        item["archetype_node_id"] == @problem["archetype_id"] ? [ item ] : []
+      end
+    end
+
+    def disease(record, problem)
+      items = Array(problem.dig("data", "items"))
+      cluster = node(items, @outcome["archetype_id"])
+      return unless cluster || @template_ids.include?(record.template_id)
+
+      outcome_items = Array(cluster&.fetch("items", nil))
+      Disease.new(record:, name: node(items, @problem["diagnosis"])&.dig("value", "value"),
+                  suspected: code(node(items, @problem["certainty"])) == @problem["suspected"],
+                  started: date(node(outcome_items, @outcome["started"])), ended: date(node(outcome_items, @outcome["ended"])),
+                  outcome: outcome_label(node(outcome_items, @outcome["outcome"])))
+    end
+
+    def node(items, node_id) = items.find { _1["archetype_node_id"] == node_id }
+
+    def code(element) = element&.dig("value", "defining_code", "code_string")
+
+    def outcome_label(element) = @outcome["labels"][code(element)] || element&.dig("value", "value")
+
+    # 日まで・月まで・年までの値は、書かれたまま。時刻のある値は、設定した時刻帯（Time.zone）の日付
+    def date(element)
+      value = element&.dig("value", "value")
+      return value unless value&.include?("T")
+
+      Time.zone.iso8601(value).strftime("%Y-%m-%d")
+    rescue ArgumentError
+      value
+    end
+  end
+end

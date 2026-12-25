@@ -750,3 +750,11 @@ gem 本体は改変しない（anlage 内で進め、還流は別途相談・PR�
 - openehr-rails の CHANGELOG 0.17.0 は「REST (canonical JSON) returns it as committed」。空の配列が落ちるのが、決めた形か見落としかは、まだ確かめていない
   （openehr-rails の canonical JSON の組み立てを読んでいない）。昇格の前に、content の側の空の `items` がどう返るかと並べて確かめる
 - anlage の側: 回避策は入れていない（帳票は other_context を書かない）
+
+## 35. DV_TEXT が先に並ぶ項目で、内部コードの選択肢が field に出ない（openehr-rails 0.17.0）
+
+- 観察（2026-12-25、`skoba/anlage#365`）: 値の制約が DV_TEXT、DV_CODED_TEXT（内部コードの code_list つき）の順に並ぶ ELEMENT は、field の `rm_type` が DV_TEXT になり、
+  `code_list` が付かない。`lib/openehr_rails/opt/field_extractor.rb` の `value_constraint` が、外の値集合を参照する代替が無ければ `children.first` を採るため
+- 影響: anlage の帳票では自由記載（`coded_free`）になる。`openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0`（openehr-templates-jp `e2d226c`）の転帰 at0001 が、この並び
+- 測り方: ProblemList.opt に、その CLUSTER を差し込んだ手元の OPT で確かめた（コミットしていない）。実物の OPT では、まだ確かめていない
+- anlage の側: 回避策は入れていない。テンプレートで DV_CODED_TEXT だけに絞れば選択肢になる
