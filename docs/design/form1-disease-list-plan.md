@@ -43,5 +43,7 @@ ProblemList や紹介状の傷病名は、臨床の記録なので出さない�
 
 ## 5. 試験
 
-転帰の CLUSTER を持つ OPT はまだ無い（人間が作る）。適用保険の at-code は、openehr-templates-jp `e070c07` の ADL で確かめた。一覧の spec は、実在のアーキタイプ ID と at-code で書いた合成の canonical を RM に commit して確かめる。
-行き来の spec は ProblemList.opt で確かめる。OPT が届いたら、fixture に入れて通しの spec を足す。
+一覧の spec は、実在のアーキタイプ ID と at-code で書いた合成の canonical を RM に commit して確かめる（様式に無い転帰など、OPT の外の値も見るため）。
+登録・修正と 1 号用紙の通しは、人間が作った `spec/fixtures/opt/jp_problem_list.opt`（openehr-templates-jp `7c4952a`、2026-12-25）で確かめる。
+
+この OPT はプロブレム・診断が 0..* の一覧の形。帳票は繰り返しを 1 件ぶんだけ組むので、保存は病名 1 つ = COMPOSITION 1 つになる。1 つの COMPOSITION に病名が 2 つ以上ある記録は、1 号用紙には出るが、帳票からは修正できない。

@@ -14,6 +14,16 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
       Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/ProblemList.opt").read).tap(&:save!)
   end
 
+  # 病名登録の OPT（人間作。病名は 0..* の一覧の形だが、帳票は 1 件ぶんを組む）
+  def disease_template
+    Template.find_by(template_id: "jp_problem_list") ||
+      Template.build_from_opt_xml(Rails.root.join("spec/fixtures/opt/jp_problem_list.opt").read).tap(&:save!)
+  end
+
+  def disease_values(name, **others)
+    { "problem_diagnosis_at0002" => name, "problem_diagnosis_outcome_at0005" => "2026-12-01" }.merge(others.transform_keys(&:to_s))
+  end
+
   describe "一覧" do
     it "様式の中段の 6 つの列に、病名 1 つを 1 行で、開始の古い順に出す。開始の無い行は最後" do
       commit_disease(patient, "高血圧症", started: "2026-11-02")
@@ -117,7 +127,7 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
     end
 
     context "病名登録のテンプレートがあるとき" do
-      before { allow(Charts::Form1).to receive(:registration_templates).and_return([ problem_list ]) }
+      before { disease_template }
 
       def field_next = document.at_css("form input[name=next]")&.[]("value")
 
@@ -128,11 +138,11 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
         expect(form.at_css("button").text).to eq("病名を登録")
 
         post form["action"], params: { template_id: form.at_css("input[name=template_id]")["value"] }
-        expect(response).to redirect_to("/forms/ProblemList?next=form1")
+        expect(response).to redirect_to("/forms/jp_problem_list?next=form1")
         follow_redirect!
         expect(field_next).to eq("form1")
 
-        post "/compositions/ProblemList", params: { next: "form1", values: { "problem_diagnosis_at0002" => "頭痛" } }
+        post "/compositions/jp_problem_list", params: { next: "form1", values: disease_values("頭痛") }
         expect(response).to redirect_to("/patients/#{patient.ehr_id}/form1")
         follow_redirect!
         expect(rows.map(&:first)).to eq([ "頭痛" ])
@@ -140,7 +150,7 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
 
       it "入力の誤りで戻った帳票も、1 号用紙に戻る印を持ち続ける" do
         select_patient
-        post "/compositions/ProblemList", params: { next: "form1", values: { "problem_diagnosis_at0002" => "" } }
+        post "/compositions/jp_problem_list", params: { next: "form1", values: { "problem_diagnosis_at0002" => "" } }
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(field_next).to eq("form1")
@@ -148,7 +158,7 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
 
       it "行の「修正」から直すと、ほかの患者を選んでいても、その記録の患者の 1 号用紙に戻る" do
         select_patient
-        post "/compositions/ProblemList", params: { values: { "problem_diagnosis_at0002" => "頭痛" } }
+        post "/compositions/jp_problem_list", params: { values: disease_values("頭痛") }
         select_patient("SPEC-OTHER")
 
         show
@@ -157,10 +167,34 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
         get link["href"]
         expect(field_next).to eq("form1")
 
-        patch "/compositions/#{Composition.last.id}", params: { next: "form1", values: { "problem_diagnosis_at0002" => "片頭痛" } }
+        patch "/compositions/#{Composition.last.id}", params: { next: "form1", values: disease_values("片頭痛") }
         expect(response).to redirect_to("/patients/#{patient.ehr_id}/form1")
         follow_redirect!
         expect(rows.map(&:first)).to eq([ "片頭痛" ])
+      end
+
+      it "帳票に書いた開始・終了・転帰・診断確度・職務・適用保険が、1 号用紙の行に出て、修正の帳票にも読み戻される" do
+        select_patient
+        post "/compositions/jp_problem_list", params: { next: "form1", values: disease_values(
+          "急性上気道炎", problem_diagnosis_at0073: "at0074", problem_diagnosis_outcome_at0001: "at0008", problem_diagnosis_outcome_at0006: "2026-12-08",
+          applicable_coverage_at0002: "at0011", applicable_coverage_at0005: "協会けんぽ", applicable_coverage_at0009: "at0023") }
+        follow_redirect!
+
+        expect(rows).to eq([ [ "急性上気道炎（疑い）", "外", "2026-12-01", "2026-12-08", "治ゆ", "" ] ])
+        expect(document.css("tr.disease td")[6].text).to eq("保険のみ（協会けんぽ）")
+
+        get document.at_css("tr.disease a.edit-disease")["href"]
+        expect(document.at_css("#field_applicable_coverage_at0005")["value"]).to eq("協会けんぽ")
+        expect(document.at_css("#field_problem_diagnosis_outcome_at0001 option[selected]").text).to eq("治ゆ")
+      end
+
+      it "病名と診療開始日は必須。どちらかが無ければ保存しない" do
+        select_patient
+        [ { "problem_diagnosis_at0002" => "頭痛" }, { "problem_diagnosis_outcome_at0005" => "2026-12-01" } ].each do |values|
+          post "/compositions/jp_problem_list", params: { next: "form1", values: values }
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+        expect(Composition.count).to eq(0)
       end
 
       it "病名登録のテンプレートでない帳票には進めない。決まった値でない next は、使わない" do
@@ -168,7 +202,7 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
         expect(response).to have_http_status(:not_found)
 
         select_patient
-        post "/compositions/ProblemList", params: { next: "https://example.com/", values: { "problem_diagnosis_at0002" => "頭痛" } }
+        post "/compositions/jp_problem_list", params: { next: "https://example.com/", values: disease_values("頭痛") }
         expect(response).to redirect_to("/compositions/#{Composition.last.id}")
       end
     end

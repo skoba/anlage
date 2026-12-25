@@ -1,4 +1,4 @@
-# 1 号用紙の病名の記録（skoba/anlage#365）。転帰の CLUSTER を持つ OPT がまだ無いので、canonical を直に組んで RM に commit する。
+# 1 号用紙の病名の記録（skoba/anlage#365）。OPT の帳票では書けない値（様式に無い転帰など）も見るため、canonical を直に組んで RM に commit する。
 # 値は合成。アーキタイプ ID と at-code は実物（CKM の problem_diagnosis.v1、openehr-templates-jp の problem_diagnosis_outcome.v0 と applicable_coverage.v0）
 module Form1Records
   PROBLEM = "openEHR-EHR-EVALUATION.problem_diagnosis.v1".freeze
