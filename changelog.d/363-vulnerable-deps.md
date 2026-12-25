@@ -1,0 +1,1 @@
+- 勧告の出ている依存を 8 つ上げた: action_text-trix 2.1.21、addressable 2.10.0、bootsnap 1.27.1、crass 1.0.10、kamal 2.13.0、rdoc 8.2.0、rubyzip 3.9.0、websocket-driver 0.9.2（勧告 32 件。一覧は #363）。利用者に見える変更: なし（Rails・試験・配備の道具の下の gem。Anlage のコードは変えていない）
