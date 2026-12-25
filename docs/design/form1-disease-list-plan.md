@@ -22,15 +22,19 @@ ProblemList や紹介状の傷病名は、臨床の記録なので出さない�
 | 列 | 出どころ |
 |---|---|
 | 傷病名 | problem_diagnosis の at0002。診断確度（at0073）が「疑い」（at0074）なら「（疑い）」を付ける |
-| 職務 | 空欄。適用保険の CLUSTER ができてから |
+| 職務 | 適用保険の CLUSTER（`applicable_coverage.v0`）の at0009。at0022 は「上」、at0023 は「外」 |
 | 開始 | 転帰の CLUSTER の at0005（診療開始日） |
 | 終了 | at0006（診療終了日） |
 | 転帰 | at0001。at0008 は「治ゆ」、at0014 は「死亡」、at0015 は「中止」。ほかの値は、読み替えずに記録の文字のまま |
-| 期間満了予定日 | 空欄 |
+| 期間満了予定日 | 空欄（船員保険の記録に置く予定の項目） |
+| 適用保険（様式の中段には無い欄） | 適用保険の CLUSTER の区分 at0002 と、「適用する保険・公費」at0003 の名称 at0005。CLUSTER が無ければ空欄 |
 
 - 発症日時（at0077）や治癒日時（at0030）は、病気の時間なので、開始・終了に使わない。無ければ空欄
 - 並びは開始の古い順。開始の無い行は最後
 - at-code は `config/chart_defaults.yml` に置く。openehr-templates-jp `e2d226c` の `openEHR-EHR-CLUSTER.problem_diagnosis_outcome.v0.adl` と、CKM の problem_diagnosis.v1 で確かめた
+
+適用保険の at0003 は、CLUSTER アーキタイプの中の、アーキタイプの根でない CLUSTER。帳票の組み立て・読み戻し・並びを、この形に対応させた
+（`web_template` の field の `inner_clusters`）。前に登録したテンプレートは、`rake templates:rebuild_web_template` で効く。
 
 ## 4. 行き来
 
@@ -39,5 +43,5 @@ ProblemList や紹介状の傷病名は、臨床の記録なので出さない�
 
 ## 5. 試験
 
-転帰の CLUSTER を持つ OPT はまだ無い（人間が作る）。一覧の spec は、実在のアーキタイプ ID と at-code で書いた合成の canonical を RM に commit して確かめる。
+転帰の CLUSTER を持つ OPT はまだ無い（人間が作る）。適用保険の at-code は、openehr-templates-jp `e070c07` の ADL で確かめた。一覧の spec は、実在のアーキタイプ ID と at-code で書いた合成の canonical を RM に commit して確かめる。
 行き来の spec は ProblemList.opt で確かめる。OPT が届いたら、fixture に入れて通しの spec を足す。

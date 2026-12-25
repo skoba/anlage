@@ -5,7 +5,7 @@ module Charts
   # 値は記録の canonical から直に読む（テンプレートが未登録の記録も出る）。at-code は config/chart_defaults.yml
   class Form1
     # started・ended は表示の文字（日付）。無ければ nil
-    Disease = Data.define(:record, :name, :suspected, :started, :ended, :outcome)
+    Disease = Data.define(:record, :name, :suspected, :started, :ended, :outcome, :occupational, :coverage)
 
     def self.call(ehr) = new(ehr).call
 
@@ -23,6 +23,7 @@ module Charts
     def initialize(ehr)
       @ehr = ehr
       @problem = self.class.defaults.fetch("problem")
+      @coverage = self.class.defaults.fetch("coverage")
       @outcome = self.class.defaults.fetch("outcome")
       # 置き換えられた版で書いた記録も、同じ template_id なので当たる
       @template_ids = self.class.registration_templates.map(&:template_id)
@@ -51,17 +52,30 @@ module Charts
       return unless cluster || @template_ids.include?(record.template_id)
 
       outcome_items = Array(cluster&.fetch("items", nil))
-      Disease.new(record:, name: node(items, @problem["diagnosis"])&.dig("value", "value"),
+      Disease.new(record:, name: text(node(items, @problem["diagnosis"])),
                   suspected: code(node(items, @problem["certainty"])) == @problem["suspected"],
                   started: date(node(outcome_items, @outcome["started"])), ended: date(node(outcome_items, @outcome["ended"])),
-                  outcome: outcome_label(node(outcome_items, @outcome["outcome"])))
+                  outcome: label(node(outcome_items, @outcome["outcome"]), @outcome["labels"]), **coverage(node(items, @coverage["archetype_id"])))
+    end
+
+    # 職務（様式の語）と、適用保険の表示。名称は「適用する保険・公費」ごとに 1 つ
+    def coverage(cluster)
+      items = Array(cluster&.fetch("items", nil))
+      names = items.select { _1["archetype_node_id"] == @coverage["applied"] }
+                   .filter_map { |applied| text(node(Array(applied["items"]), @coverage["name"])) }.join("、").presence
+      category = text(node(items, @coverage["category"]))
+      { occupational: label(node(items, @coverage["occupational"]), @coverage["labels"]),
+        coverage: category && names ? "#{category}（#{names}）" : category || names }
     end
 
     def node(items, node_id) = items.find { _1["archetype_node_id"] == node_id }
 
     def code(element) = element&.dig("value", "defining_code", "code_string")
 
-    def outcome_label(element) = @outcome["labels"][code(element)] || element&.dig("value", "value")
+    def text(element) = element&.dig("value", "value")
+
+    # 様式の語があればそれ、無ければ記録の文字のまま
+    def label(element, labels) = labels[code(element)] || text(element)
 
     # 日まで・月まで・年までの値は、書かれたまま。時刻のある値は、設定した時刻帯（Time.zone）の日付
     def date(element)

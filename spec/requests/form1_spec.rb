@@ -37,6 +37,19 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
       expect(rows.map { _1[4] }).to eq(%w[死亡 軽快 転医のため終了])
     end
 
+    it "職務は様式の語（上・外）で、適用保険は区分と名称で出す。書いていなければ空欄" do
+      commit_disease(patient, "腰椎捻挫", started: "2026-01-01", coverage: [ "at0014", "労災" ], occupational: [ "at0022", "職務上" ])
+      commit_disease(patient, "パーキンソン病", started: "2026-01-02", coverage: [ "at0013", "保険と公費の併用" ], coverage_name: "協会けんぽ・特定医療費",
+                                              occupational: [ "at0023", "職務外" ])
+      commit_disease(patient, "高血圧症", started: "2026-01-03")
+
+      show
+
+      expect(document.css("#form1_diseases thead th").map(&:text)).to eq(%w[傷病名 職務 開始 終了 転帰 期間満了予定日 適用保険 操作])
+      expect(rows.map(&:second)).to eq([ "上", "外", "" ])
+      expect(document.css("tr.disease").map { _1.css("td")[6].text }).to eq([ "労災", "保険と公費の併用（協会けんぽ・特定医療費）", "" ])
+    end
+
     it "疑いの病名は「（疑い）」を付け、確定には付けない" do
       commit_disease(patient, "肺炎", started: "2026-01-01", certainty: [ "at0074", "疑い" ])
       commit_disease(patient, "喘息", started: "2026-01-02", certainty: [ "at0076", "確定" ])

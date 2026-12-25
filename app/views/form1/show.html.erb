@@ -13,22 +13,23 @@
 
 <table id="form1_diseases" class="form1-table">
   <thead>
-    <tr><% %w[傷病名 職務 開始 終了 転帰 期間満了予定日].each do |label| %><th scope="col"><%= label %></th><% end %><th scope="col" class="form1-action">操作</th></tr>
+    <tr><% %w[傷病名 職務 開始 終了 転帰 期間満了予定日].each do |label| %><th scope="col"><%= label %></th><% end %><%# 様式の中段には無い欄 %><th scope="col">適用保険</th><th scope="col" class="form1-action">操作</th></tr>
   </thead>
   <tbody>
     <% @diseases.each do |disease| %>
       <tr class="disease">
         <td><%= link_to "#{disease.name}#{"（疑い）" if disease.suspected}", chart_record_path(@patient, disease.record, @originals) %></td>
-        <td></td>
+        <td><%= disease.occupational %></td>
         <td><%= disease.started %></td>
         <td><%= disease.ended %></td>
         <td><%= disease.outcome %></td>
         <td></td>
+        <td><%= disease.coverage %></td>
         <td class="form1-action"><% if (original = @originals[disease.record.uid]) %><%= link_to "修正", edit_composition_path(original, next: ApplicationHelper::NEXT_FORM1), class: "edit-disease" %><% end %></td>
       </tr>
     <% end %>
     <% if @diseases.empty? %>
-      <tr><td colspan="7">登録された病名はまだありません。</td></tr>
+      <tr><td colspan="8">登録された病名はまだありません。</td></tr>
     <% end %>
   </tbody>
 </table>

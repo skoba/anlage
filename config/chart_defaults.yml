@@ -28,3 +28,12 @@ form1:
     ended: at0006
     # 様式の転帰の 3 つ。ほかの値は、記録の文字のまま出す
     labels: { at0008: 治ゆ, at0014: 死亡, at0015: 中止 }
+  # 適用保険の CLUSTER（openehr-templates-jp の openEHR-EHR-CLUSTER.applicable_coverage.v0.adl）
+  coverage:
+    archetype_id: openEHR-EHR-CLUSTER.applicable_coverage.v0
+    category: at0002
+    applied: at0003
+    name: at0005
+    occupational: at0009
+    # 様式の「職務」欄の語
+    labels: { at0022: 上, at0023: 外 }
