@@ -3,7 +3,7 @@ module Llm
     # Claude API のアダプタ（docs/design/s4-nl-aql-plan.md 7 節の段 4）。文を送って、文を受け取るだけ。
     # 公式の SDK（gem anthropic）を使う。gem は、起動のときには読み込まず、ここで読む。
     #
-    # SDK の呼び方は、gem anthropic 2.14.0 のソースで確かめた（docs/reports/s4-nl-query-log.md R4）:
+    # SDK の呼び方は、gem anthropic 2.25.0 のソースで確かめた（docs/reports/s4-nl-query-log.md R4、docs/reports/v0.2.1-log.md R23）:
     #   ::Anthropic::Client.new(api_key:, timeout:, max_retries:)       lib/anthropic/client.rb
     #   client.messages.create(model:, max_tokens:, system_:, messages:) lib/anthropic/resources/messages.rb（system は system_）
     #   応答: content（type が :text の部分に text）、model、stop_reason、usage.input_tokens／output_tokens

@@ -3,7 +3,7 @@ require "anthropic"
 
 # Claude API のアダプタ（docs/design/s4-nl-aql-plan.md 7 節の段 4）。文を送って、文を受け取るだけ。
 # spec は、SDK のクライアントと同じ口（messages.create）を持つ偽物を差し込む。外を呼ばない。鍵は使わない。
-# SDK の呼び方（引数の名前、応答の形、例外のクラス）は、gem anthropic 2.14.0 のソースで確かめた（docs/reports/s4-nl-query-log.md R4）。
+# SDK の呼び方（引数の名前、応答の形、例外のクラス）は、gem anthropic 2.25.0 のソースで確かめた（docs/reports/s4-nl-query-log.md R4、docs/reports/v0.2.1-log.md R23）。
 RSpec.describe Llm::Adapters::Anthropic do
   # Anthropic::Models::Message の、使う項目だけを持つ偽物
   FakeMessage = Struct.new(:content, :model, :stop_reason, :usage, keyword_init: true)
@@ -29,7 +29,7 @@ RSpec.describe Llm::Adapters::Anthropic do
   let(:adapter) { described_class.new(model: "claude-haiku-5-5", client: client) }
 
   def status_error(klass, status)
-    klass.new(url: "https://api.anthropic.com/v1/messages", status: status, headers: { "x-api-key" => "sk-ant-secret" },
+    klass.new(url: URI("https://api.anthropic.com/v1/messages"), status: status, headers: { "x-api-key" => "sk-ant-secret" },
               body: { error: { message: "sk-ant-secret を含む本文" } }, request: nil, response: nil)
   end
 
