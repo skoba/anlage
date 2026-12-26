@@ -62,11 +62,11 @@ builder. The question sets are small; read the counts, not the percentages.
 
 ## Running it
 
-### Development (Ruby 4.0.10)
+### Development (Ruby 4.1.0)
 
-Anlage runs on the exact Ruby in [`.ruby-version`](.ruby-version) (4.0.10; the `Dockerfile` uses the same version).
-The policy is the same as for the gems (`openehr`, `openehr-rails`): Ruby 3.3, 3.4 and 4.0 are supported, at or above the
-2026-11-18 security releases (3.3.14, 3.4.13, 4.0.10). Ruby 3.2 and earlier are not supported.
+Anlage runs on the exact Ruby in [`.ruby-version`](.ruby-version) (4.1.0; the `Dockerfile` stays on 4.0.10 until Docker Hub has `ruby:4.1.0-slim`).
+The policy is the same as for the gems (`openehr`, `openehr-rails`): Ruby 3.3, 3.4, 4.0 and 4.1 are supported. For 3.3, 3.4
+and 4.0, use the 2026-11-18 security releases (3.3.14, 3.4.13, 4.0.10) or later. Ruby 3.2 and earlier are not supported.
 
 ```sh
 bundle install
