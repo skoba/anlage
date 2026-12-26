@@ -171,6 +171,16 @@ Anlage には利用者の登録とログインが無い。環境変数で利用�
 - **anlage の画面（患者、帳票、カルテ記録、パスカード検索、クエリビルダー、FHIR プロファイル）は、認証なしで開いたままになる**。
   誰でも全患者の記録を見て、作り、修正し、削除できる（[既知の制限](docs/known-limitations.md) 6b）
 
+**ID 基盤でのログイン（OpenID Connect）**は、`ANLAGE_OIDC_ISSUER`・`ANLAGE_OIDC_CLIENT_ID`・`ANLAGE_OIDC_CLIENT_SECRET`・
+`ANLAGE_OIDC_REDIRECT_URI` を**すべて**与えたときだけ使う（一部だけを与えたとき、Basic 認証と両方を与えたときは、起動しない）。
+Anlage はパスワードを持たない。ログイン、二要素認証、パスワードの再発行は ID 基盤が受け持つ。
+ID 基盤には、戻り先として `https://<ホスト>/auth/openid_connect/callback` を登録し、同じ値を `ANLAGE_OIDC_REDIRECT_URI` に与える。
+はじめてログインした人は役割なしで、何も見えない。管理者が「職員」の画面で、役割（閲覧、記録、管理）を付ける。
+最初の管理者は、利用者番号（`sub`）を `ANLAGE_OIDC_ADMIN_SUBJECTS`（カンマ区切り）で名指しする。
+操作が無いまま `ANLAGE_SESSION_TIMEOUT_MINUTES`（既定は 30）分が過ぎると、ログインし直す。
+API（`/openehr/v1`、FHIR）は、ログイン済みのブラウザのセッションだけを通す。トークンでの認証は、まだ無い
+（[`docs/design/oidc-login-plan.md`](docs/design/oidc-login-plan.md)）。
+
 ## Current focus
 
 （2026-11-29 更新。v0.3.0 のリリースの PR）

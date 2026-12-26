@@ -105,6 +105,16 @@ fails at boot). It is sent in clear text, so use it behind TLS. It is a minimal 
 enter real patient data. Without it, the openehr-rails engine (AQL console, FHIR, openEHR REST) returns 403 in production, but
 **Anlage's own screens stay open to anyone** (known limitation 6b).
 
+**Login through an identity provider (OpenID Connect)** is used only when `ANLAGE_OIDC_ISSUER`, `ANLAGE_OIDC_CLIENT_ID`,
+`ANLAGE_OIDC_CLIENT_SECRET` and `ANLAGE_OIDC_REDIRECT_URI` are all set (setting some of them, or setting them together with
+Basic authentication, fails at boot). Anlage stores no passwords: sign-in, two-factor authentication and account recovery are
+the identity provider's. Register `https://<your host>/auth/openid_connect/callback` at the provider as the redirect URI and
+pass the same value in `ANLAGE_OIDC_REDIRECT_URI`. A person who signs in for the first time has no role and sees nothing; an
+administrator gives them one of three roles (view, record, administer) on the staff screen. Name the first administrators by
+their subject identifier (`sub`) in `ANLAGE_OIDC_ADMIN_SUBJECTS` (comma separated). An idle session ends after
+`ANLAGE_SESSION_TIMEOUT_MINUTES` (default 30). The APIs (`/openehr/v1`, FHIR) accept a signed-in browser session only; there is
+no token authentication yet. Plan: [`docs/design/oidc-login-plan.md`](docs/design/oidc-login-plan.md).
+
 **Time zone.** Record times (event times and the composition's start time) are written with the UTC offset of the deployment's
 time zone, and dates on the patient screen use the same zone. Set it with `ANLAGE_TIME_ZONE` (a Rails time zone name such as
 `UTC` or `Europe/Berlin`; default `Asia/Tokyo`), for example `-e ANLAGE_TIME_ZONE=Europe/Berlin`. The zone in use is shown on
