@@ -20,5 +20,27 @@
       <% if alert.present? %><p class="alert"><%= alert %></p><% end %>
       <%= yield %>
     </main>
+    <%# skoba/anlage#378: AQL 照会の結果（gem の console が #aql-rows に描く）の ID の値を、記録・患者の画面へのリンクにする。
+        戻ると結果が消えるので、別のタブで開く。gem の側にリンクが入ったら消す %>
+    <script>
+      (function () {
+        const rows = document.getElementById("aql-rows");
+        if (!rows) return;
+
+        const id = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(::[^:]+::\d+)?$/i;
+        new MutationObserver(function () {
+          rows.querySelectorAll("td").forEach(function (cell) {
+            const text = cell.textContent;
+            if (cell.querySelector("a") || !id.test(text)) return;
+
+            const link = document.createElement("a");
+            link.href = "<%= main_app.root_path %>records/" + encodeURIComponent(text);
+            link.target = "_blank";
+            link.textContent = text;
+            cell.replaceChildren(link);
+          });
+        }).observe(rows, { childList: true });
+      })();
+    </script>
   </body>
 </html>
