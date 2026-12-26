@@ -22,6 +22,9 @@ Rails.application.routes.draw do
     get "records/:uid", to: "patients#record", as: :record, on: :member, format: false, constraints: { uid: /[^\/]+/ }
   end
 
+  # ID（記録の uid か EHR ID）から、その画面へ移る（skoba/anlage#378。AQL 照会の結果のリンク）
+  get "records/:uid", to: "records#show", as: :record_lookup, format: false, constraints: { uid: /[^\/]+/ }
+
   # 定義の組の画面（読むだけ。skoba/anlage#296、docs/design/definition-registration-plan.md 4 節）。
   # 登録・動かす・戻すは rake だけ（画面から書き込む route を作らない。認証が無いため）
   get "definitions",     to: "definitions#index", as: :definitions
