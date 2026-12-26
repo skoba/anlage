@@ -34,4 +34,17 @@
   </tbody>
 </table>
 
+<%# skoba/anlage#374: 削除した病名は様式の表に出さず、ここから記録の画面（版の履歴）を開く %>
+<% if @deleted.any? %>
+  <details id="form1_deleted">
+    <summary>削除した病名（<%= @deleted.size %> 件）</summary>
+    <ul>
+      <% @deleted.each do |disease| %>
+        <%# 原本の無い記録（API などで入ったもの）は、削除済みだと開ける画面が無い %>
+        <li><%= link_to_if @originals.key?(disease.record.uid), disease.name, chart_record_path(@patient, disease.record, @originals) %></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>
+
 <p><%= link_to "患者の画面に戻る", patient_path(@patient.ehr_id) %></p>

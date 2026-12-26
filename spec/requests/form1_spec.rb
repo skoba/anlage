@@ -99,6 +99,25 @@ RSpec.describe "1 号用紙（傷病名）", type: :request do
       expect(response.body).to include("登録された病名はまだありません。")
     end
 
+    # skoba/anlage#374
+    it "削除した病名は、表の外の折りたたみから記録の画面を開ける。ほかの患者の分は出ず、無ければ折りたたみも出さない" do
+      disease_template
+      post "/patients/#{patient.ehr_id}/select"
+      post "/compositions/jp_problem_list", params: { values: disease_values("誤登録") }
+      deleted = Composition.last
+      other = commit_disease(spec_patient("SPEC-OTHER"), "他の患者の病名", started: "2026-01-01")
+      OpenehrRails::Rm::CompositionCommitter.delete(uid: other.uid, ehr: other.ehr)
+      show
+      expect(document.at_css("details#form1_deleted")).to be_nil
+
+      delete "/compositions/#{deleted.id}"
+      show
+
+      expect(rows).to be_empty
+      expect(document.at_css("details#form1_deleted summary").text).to eq("削除した病名（1 件）")
+      expect(document.css("details#form1_deleted a").map { [ _1.text, _1["href"] ] }).to eq([ [ "誤登録", "/compositions/#{deleted.id}" ] ])
+    end
+
     it "病名登録のテンプレートで、病名だけを書いた記録も出る（黙って消さない）" do
       allow(Charts::Form1).to receive(:registration_templates).and_return([ problem_list ])
       Opt::RmCompositionCommitter.call(problem_list, { "problem_diagnosis_at0002" => "頭痛" }, ehr: patient)

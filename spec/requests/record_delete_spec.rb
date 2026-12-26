@@ -35,7 +35,7 @@ RSpec.describe "カルテ記録の削除（#140）", type: :request do
 
     expect { delete "/compositions/#{deleted.id}" }
       .to not_change(Composition, :count).and change(OpenehrRails::Rm::Composition, :count).by(1)
-    expect(response).to redirect_to("/compositions")
+    expect(response).to redirect_to("/compositions/#{deleted.id}") # skoba/anlage#374
     follow_redirect!
     expect(response.body).to include("削除しました")
 
@@ -43,7 +43,8 @@ RSpec.describe "カルテ記録の削除（#140）", type: :request do
     expect(versions.map { [ _1.version_tree_id, _1.lifecycle_state_code ] }).to eq([ %w[1 532], %w[2 523] ])
     expect(OpenehrRails::Rm::Composition.latest.find_by!(uid: deleted.uid).ehr).to eq(patient)
 
-    expect(document.css("main a").map { _1["href"] }).to eq([ "/compositions/#{kept.id}" ])
+    get "/compositions"
+    expect(document.css("main > ul a").map { _1["href"] }).to eq([ "/compositions/#{kept.id}" ])
 
     get "/patients/#{patient.ehr_id}"
     expect(document.css("ul.patient-records a").map { _1["href"] }).to eq([ "/compositions/#{kept.id}" ])
@@ -97,5 +98,40 @@ RSpec.describe "カルテ記録の削除（#140）", type: :request do
 
     expect { delete "/compositions/#{first.id}" }.not_to change(OpenehrRails::Rm::Composition, :count)
     expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  # skoba/anlage#374: 削除した記録を画面から辿る
+  it "削除した記録の画面の版の履歴は、作成・修正・削除の別を出し、削除の版が最後に並ぶ" do
+    first = save_problem("高血圧症")
+    patch "/compositions/#{first.id}", params: { values: { "problem_diagnosis_at0002" => "本態性高血圧症" } }
+    last = Composition.order(:id).last
+    delete "/compositions/#{last.id}"
+    follow_redirect!
+
+    rows = document.css("ol.versions li")
+    expect(rows.map { _1.text.squish }).to match([ /\A版 1（.+、作成）\z/, /\A版 2（.+、修正）（この版）\z/, /\A版 3（.+、削除）\z/ ])
+    expect(rows.css("a").map { _1["href"] }).to eq([ "/compositions/#{first.id}" ])
+  end
+
+  it "カルテ記録一覧の「削除済みの記録」から、削除した記録の画面を開ける。無ければ出さない" do
+    composition = save_problem("高血圧症")
+    get "/compositions"
+    expect(document.at_css("details#deleted_records")).to be_nil
+
+    delete "/compositions/#{composition.id}"
+    get "/compositions"
+
+    expect(document.at_css("details#deleted_records summary").text).to eq("削除済みの記録（1 件）")
+    expect(document.css("details#deleted_records a").map { _1["href"] }).to eq([ "/compositions/#{composition.id}" ])
+  end
+
+  it "記録の画面から、その患者の画面に戻れる" do
+    post "/patients/#{patient.ehr_id}/select"
+    composition = save_problem("高血圧症")
+
+    get "/compositions/#{composition.id}"
+
+    link = document.at_css("a#record_patient")
+    expect([ link.text, link["href"] ]).to eq([ "患者: P-0001", "/patients/#{patient.ehr_id}" ])
   end
 end

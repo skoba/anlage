@@ -1,5 +1,8 @@
 <% template = @composition.template %>
 <h1>カルテ記録: <%= template.web_template["concept"] || template.template_id %></h1>
+<% if (patient = @composition.rm_head&.ehr) %>
+  <p><%= link_to "患者: #{patient.subject_id}", patient_path(patient.ehr_id), id: "record_patient" %></p>
+<% end %>
 <p>保存日時: <%= @composition.created_at %></p>
 
 <%# skoba/anlage#47: 保存後の次アクション（文言は docs/demo/ui-vocabulary.md） %>
@@ -53,13 +56,18 @@
 <ol class="versions">
   <% versions.each.with_index(1) do |version, number| %>
     <li>
-      <% label = "版 #{number}（#{version.created_at}）" %>
+      <%# skoba/anlage#374: 原本の行は、最初が作成、あとは修正（commit 1 回につき行 1 つ） %>
+      <% label = "版 #{number}（#{version.created_at}、#{number == 1 ? '作成' : '修正'}）" %>
       <% if version == @composition %>
         <%= label %>（この版）
       <% else %>
         <%= link_to label, composition_path(version) %>
       <% end %>
     </li>
+  <% end %>
+  <%# 削除の版は RM の側だけにある（中身は前の版と同じなので、リンクは無い） %>
+  <% if (deleted_at = @composition.deleted_at) %>
+    <li>版 <%= versions.size + 1 %>（<%= deleted_at %>、削除）</li>
   <% end %>
 </ol>
 
