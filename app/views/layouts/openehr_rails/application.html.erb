@@ -20,5 +20,76 @@
       <% if alert.present? %><p class="alert"><%= alert %></p><% end %>
       <%= yield %>
     </main>
+    <%# AQL 照会の結果（gem の console が #aql-rows に描く）から、記録・患者の画面を開く。gem の側に入ったら消す。
+        skoba/anlage#378: ID の値（記録の uid・EHR ID）をリンクにする。
+        skoba/anlage#380: 行の元になった記録を引き直し（問い合わせが uid を選んでいなくてもよい）、「記録」の列を足す。
+        戻ると結果が消えるので、別のタブで開く %>
+    <script>
+      (function () {
+        const rows = document.getElementById("aql-rows");
+        if (!rows) return;
+
+        const id = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(::[^:]+::\d+)?$/i;
+        const shownRecords = 5; // DISTINCT でまとまった行は、記録が多いことがある
+        let run = null; // 押したときの問い合わせ（あとで入力欄を書き換えても、結果と食い違わない）
+
+        document.getElementById("aql-run").addEventListener("click", function () {
+          run = { q: document.getElementById("aql-query").value, query_parameters: document.getElementById("aql-params").value };
+        });
+
+        function recordLink(uid, text) {
+          const link = document.createElement("a");
+          link.href = "<%= main_app.root_path %>records/" + encodeURIComponent(uid);
+          link.target = "_blank";
+          link.textContent = text;
+          return link;
+        }
+
+        function linkIds() {
+          rows.querySelectorAll("td").forEach(function (cell) {
+            const text = cell.textContent;
+            if (!cell.querySelector("a") && id.test(text)) cell.replaceChildren(recordLink(text, text));
+          });
+        }
+
+        // console と同じ文字にして比べる
+        function sameRow(tr, values) {
+          return values.every(function (value, i) {
+            return tr.cells[i]?.textContent === (typeof value === "object" ? JSON.stringify(value) : String(value));
+          });
+        }
+
+        function addRecords(data) {
+          const shown = Array.from(rows.rows);
+          // 引き直す間に記録が変わって行がずれたら、違う記録を開かせないように、列を足さない
+          if (data.rows.length === 0 || data.rows.length !== shown.length) return;
+          if (!shown.every(function (tr, i) { return sameRow(tr, data.rows[i]); })) return;
+
+          const th = document.createElement("th");
+          th.textContent = "記録";
+          document.getElementById("aql-columns").appendChild(th);
+          shown.forEach(function (tr, i) {
+            const cell = tr.insertCell();
+            data.records[i].slice(0, shownRecords).forEach(function (uid) { cell.append(recordLink(uid, "開く"), " "); });
+            const rest = data.records[i].length - shownRecords;
+            if (rest > 0) cell.append("ほか " + rest + " 件");
+          });
+        }
+
+        new MutationObserver(function () {
+          if (!run || rows.rows.length === 0) return;
+
+          linkIds();
+          const current = run;
+          fetch("<%= main_app.aql_records_path %>", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "" },
+            body: JSON.stringify({ q: current.q, query_parameters: JSON.parse(current.query_parameters.trim() || "{}") })
+          }).then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (data) { if (data && run === current) addRecords(data); })
+            .catch(function () {}); // 列が付かないだけ。照会の結果はそのまま読める
+        }).observe(rows, { childList: true });
+      })();
+    </script>
   </body>
 </html>

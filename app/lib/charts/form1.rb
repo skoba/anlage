@@ -7,7 +7,8 @@ module Charts
     # started・ended は表示の文字（日付）。無ければ nil
     Disease = Data.define(:record, :name, :suspected, :started, :ended, :outcome, :occupational, :coverage)
 
-    def self.call(ehr) = new(ehr).call
+    # deleted: 削除済みの記録の病名だけを返す（skoba/anlage#374。様式の表には出さず、別に見せる）
+    def self.call(ehr, deleted: false) = new(ehr, deleted:).call
 
     # 病名登録の帳票に使えるテンプレート: 有効で、保存でき、転帰の CLUSTER を持つもの
     def self.registration_templates
@@ -20,8 +21,9 @@ module Charts
 
     def self.defaults = Rules.defaults.fetch("form1")
 
-    def initialize(ehr)
+    def initialize(ehr, deleted: false)
       @ehr = ehr
+      @deleted = deleted
       @problem = self.class.defaults.fetch("problem")
       @coverage = self.class.defaults.fetch("coverage")
       @outcome = self.class.defaults.fetch("outcome")
@@ -30,13 +32,17 @@ module Charts
     end
 
     def call
-      records = OpenehrRails::Rm::Composition.latest.not_deleted.where(ehr: @ehr).order(:id)
       diseases = records.flat_map { |record| problems(record.to_canonical_hash["content"]).filter_map { disease(record, _1) } }
       # 日付の文字は ISO なので、文字の順が時の順。同じ日は登録の順
       diseases.each_with_index.sort_by { |disease, index| [ disease.started ? 0 : 1, disease.started.to_s, index ] }.map(&:first)
     end
 
     private
+
+    def records
+      latest = OpenehrRails::Rm::Composition.latest.where(ehr: @ehr).order(:id)
+      @deleted ? latest.where.not(id: latest.not_deleted) : latest.not_deleted
+    end
 
     def problems(items)
       Array(items).flat_map do |item|

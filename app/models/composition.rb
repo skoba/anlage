@@ -18,6 +18,9 @@ class Composition < ApplicationRecord
   # 一覧に出す記録: 各記録の新しい版の行で、削除済みでないもの
   scope :listed, -> { latest_versions.where.not(uid: deleted_uids).or(latest_versions.where(uid: nil)) }
 
+  # 削除済みの記録の、新しい版の行（skoba/anlage#374）
+  scope :deleted, -> { latest_versions.where(uid: deleted_uids) }
+
   def rm_head
     uid && OpenehrRails::Rm::Composition.latest.find_by(uid: uid)
   end
@@ -29,6 +32,11 @@ class Composition < ApplicationRecord
   # 同じ記録の版の行（古い順）。版の番号は、この並びの 1 から（commit 1 回につき行 1 つ）
   def versions
     uid ? self.class.where(uid: uid).order(:id) : self.class.where(id: id)
+  end
+
+  # 削除の日時（RM の削除の版の Contribution）。削除済みでなければ nil。原本の行は、削除では増えない
+  def deleted_at
+    rm_head.version.contribution.time_committed if deleted?
   end
 
   def latest_version?
