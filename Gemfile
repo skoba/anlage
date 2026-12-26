@@ -78,3 +78,9 @@ group :development do
   gem "web-console"
 end
 gem "openehr-rails", "~> 0.4"
+
+# OIDC のログイン（skoba/anlage#376、docs/design/oidc-login-plan.md 7.1）。Anlage はパスワードを持たず、外の ID 基盤に任せる。
+# 設定（ANLAGE_OIDC_*）を与えたときだけ使う。与えなければ、いまと同じ（ログインなし）
+gem "omniauth_openid_connect", "~> 0.8.2"
+# ログインの開始を POST だけにして CSRF のトークンを確かめる（omniauth 2 の既定の対策を Rails のトークンにつなぐ）
+gem "omniauth-rails_csrf_protection", "~> 2.0"

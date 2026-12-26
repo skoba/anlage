@@ -3,7 +3,20 @@
     current: いまの画面の項目（:patients／:templates／:compositions／:pathcards／:queries／:aql） %>
 <nav id="app_nav">
   <%# skoba/anlage#162（R-20261126-2 の 4）: 認証の無い参照実装であることを、どの画面でも最初に見せる %>
-  <p id="reference_warning" role="note">参照実装です。認証がありません。実在の患者のデータを入れないでください。外から届く場所で動かさないでください。</p>
+  <%# skoba/anlage#376: OIDC のログインがあるときは、「認証がありません」を言わず、ログイン中の職員とログアウトを出す %>
+  <% staff = Auth::Gate.current_staff(controller) %>
+  <% if Auth.config.enabled? %>
+    <p id="reference_warning" role="note">参照実装です。実在の患者のデータを入れないでください。</p>
+  <% else %>
+    <p id="reference_warning" role="note">参照実装です。認証がありません。実在の患者のデータを入れないでください。外から届く場所で動かさないでください。</p>
+  <% end %>
+  <% if staff %>
+    <div id="current_staff">
+      ログイン中: <strong><%= staff.display_name %></strong>（<%= staff.role_name %>）
+      <% if staff.role == "admin" %><%= link_to "職員", main_app.staff_members_path %><% end %>
+      <%= button_to "ログアウト", "/logout", method: :delete %>
+    </div>
+  <% end %>
   <%= link_to "患者", main_app.patients_path, aria: { current: (current == :patients ? "page" : nil) } %>
   <%= link_to "テンプレート", main_app.templates_path, aria: { current: (current == :templates ? "page" : nil) } %>
   <%= link_to "カルテ記録一覧", main_app.compositions_path, aria: { current: (current == :compositions ? "page" : nil) } %>

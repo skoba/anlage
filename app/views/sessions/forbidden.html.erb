@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title>この操作はできません | Anlage</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag :app %>
+  </head>
+  <body>
+    <main id="forbidden">
+      <h1>この操作はできません</h1>
+      <% staff = Auth::Gate.current_staff(controller) %>
+      <% if staff&.role.nil? %>
+        <p>役割がまだ付いていません。管理者に、役割を付けてもらってください。</p>
+      <% else %>
+        <p>いまの役割（<%= staff.role_name %>）では、この操作はできません。</p>
+      <% end %>
+      <% if staff %><p>ログイン中: <%= staff.display_name %></p><% end %>
+      <%= button_to "ログアウト", "/logout", method: :delete %>
+    </main>
+  </body>
+</html>

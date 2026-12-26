@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
   create_table "compositions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.json "rm_composition", null: false
@@ -174,6 +174,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.datetime "updated_at", null: false
     t.string "version"
     t.index ["template_id"], name: "index_openehr_templates_on_template_id", unique: true
+  end
+
+  create_table "staff_members", force: :cascade do |t|
+    t.string "uid", null: false
+    t.string "display_name", null: false
+    t.string "role"
+    t.string "issuer", null: false
+    t.string "subject", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "last_signed_in_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issuer", "subject"], name: "index_staff_members_on_issuer_and_subject", unique: true
+    t.index ["uid"], name: "index_staff_members_on_uid", unique: true
   end
 
   create_table "templates", force: :cascade do |t|
