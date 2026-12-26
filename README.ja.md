@@ -80,11 +80,11 @@ Anlage（原基）は、すべての EHR の原基になることを目指す。
 
 ## 動かし方
 
-### 開発機（Ruby 4.0.10）
+### 開発機（Ruby 4.1.0）
 
-Anlage は、[`.ruby-version`](.ruby-version) に書いた版（4.0.10。`Dockerfile` も同じ版）で動かす。
-方針は gem（`openehr`・`openehr-rails`）と同じ: 対応するのは Ruby 3.3・3.4・4.0 の系列で、
-2026-11-18 のセキュリティ修正の版（3.3.14・3.4.13・4.0.10）以降。3.2 以前はサポート外。
+Anlage は、[`.ruby-version`](.ruby-version) に書いた版（4.1.0。`Dockerfile` は、Docker Hub に `ruby:4.1.0-slim` が出るまで 4.0.10）で動かす。
+方針は gem（`openehr`・`openehr-rails`）と同じ: 対応するのは Ruby 3.3・3.4・4.0・4.1 の系列。
+3.3・3.4・4.0 は、2026-11-18 のセキュリティ修正の版（3.3.14・3.4.13・4.0.10）以降。3.2 以前はサポート外。
 
 ```sh
 bundle install
