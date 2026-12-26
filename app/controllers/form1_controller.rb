@@ -4,8 +4,9 @@ class Form1Controller < ApplicationController
 
   def show
     @diseases = Charts::Form1.call(@patient)
+    @deleted = Charts::Form1.call(@patient, deleted: true) # skoba/anlage#374
     @templates = Charts::Form1.registration_templates
-    @originals = Composition.latest_versions.where(uid: @diseases.map { _1.record.uid }).index_by(&:uid)
+    @originals = Composition.latest_versions.where(uid: (@diseases + @deleted).map { _1.record.uid }).index_by(&:uid)
   end
 
   # この患者を選んでから、病名登録の帳票へ進む（別の患者の EHR に保存しないため）

@@ -11,3 +11,15 @@
     <% end %>
   </ul>
 <% end %>
+
+<%# skoba/anlage#374: 削除済みの記録も、記録の画面（版の履歴）を開ける。文言は docs/demo/ui-vocabulary.md %>
+<% if @deleted.any? %>
+  <details id="deleted_records">
+    <summary>削除済みの記録（<%= @deleted.size %> 件）</summary>
+    <ul>
+      <% @deleted.each do |composition| %>
+        <li><%= link_to "#{composition.template.template_id} — #{composition.created_at}", composition_path(composition) %></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>

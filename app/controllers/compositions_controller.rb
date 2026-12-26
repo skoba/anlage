@@ -3,6 +3,7 @@ class CompositionsController < ApplicationController
 
   def index
     @compositions = Composition.listed.includes(:template).order(created_at: :desc)
+    @deleted = Composition.deleted.includes(:template).order(created_at: :desc) # skoba/anlage#374
   end
 
   def show
@@ -95,7 +96,8 @@ class CompositionsController < ApplicationController
 
     # openehr-rails 0.11.0 の論理削除（版の lifecycle と Contribution を deleted で 1 度に残す。EHR・context/start_time は元のまま）
     OpenehrRails::Rm::CompositionCommitter.delete(uid: head.uid, ehr: head.ehr)
-    redirect_to compositions_path, notice: "削除しました"
+    # skoba/anlage#374: 削除のあとも記録の画面に留まり、削除の版までの履歴を見せる
+    redirect_to composition_path(@composition), notice: "削除しました"
   end
 
   private
