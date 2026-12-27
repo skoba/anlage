@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
 
   # OIDC の設定があるときだけ、ログインと役割を確かめる（skoba/anlage#376）。無ければ何もしない
   before_action :enforce_access
+  # ログイン中の職員を、この要求で commit する版の変更者にする（skoba/anlage#376 の段 3）。Rails が要求ごとに消す
+  before_action { OpenehrRails::Current.committer = current_staff&.party }
 
   helper_method :current_ehr, :current_staff
 

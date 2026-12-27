@@ -113,7 +113,8 @@ pass the same value in `ANLAGE_OIDC_REDIRECT_URI`. A person who signs in for the
 administrator gives them one of three roles (view, record, administer) on the staff screen. Name the first administrators by
 their subject identifier (`sub`) in `ANLAGE_OIDC_ADMIN_SUBJECTS` (comma separated). An idle session ends after
 `ANLAGE_SESSION_TIMEOUT_MINUTES` (default 30). The APIs (`/openehr/v1`, FHIR) accept a signed-in browser session only; there is
-no token authentication yet. Plan: [`docs/design/oidc-login-plan.md`](docs/design/oidc-login-plan.md).
+no token authentication yet. A record saved while signed in keeps the staff member as its composer and as the committer of
+each version (name and staff ID), and the record's version history shows the name. Plan: [`docs/design/oidc-login-plan.md`](docs/design/oidc-login-plan.md).
 
 **Time zone.** Record times (event times and the composition's start time) are written with the UTC offset of the deployment's
 time zone, and dates on the patient screen use the same zone. Set it with `ANLAGE_TIME_ZONE` (a Rails time zone name such as

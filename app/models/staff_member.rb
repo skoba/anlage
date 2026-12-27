@@ -9,6 +9,9 @@ class StaffMember < ApplicationRecord
 
   before_validation { self.uid ||= SecureRandom.uuid }
 
+  # 記録に残す職員の ID（uid）の出どころ。openEHR の PARTY_REF.namespace
+  PARTY_NAMESPACE = "anlage-staff".freeze
+
   scope :active, -> { where(active: true) }
 
   # ID 基盤から戻ったときに呼ぶ。はじめての人は役割なしで作る（admin_subjects に名指しされた人だけ、管理）。
@@ -25,6 +28,11 @@ class StaffMember < ApplicationRecord
     return true if staff.active? && staff.role == "admin"
 
     active.where(role: "admin").where.not(id: staff.id).exists?
+  end
+
+  # 記録に残す形（skoba/anlage#376 の段 3）。氏名はそのときのもの、ID は変わらない uid
+  def party
+    OpenehrRails::Rm::Party.new(name: display_name, id: uid, namespace: PARTY_NAMESPACE)
   end
 
   def role_name

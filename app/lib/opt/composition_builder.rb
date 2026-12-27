@@ -40,10 +40,12 @@ module Opt
     NARRATIVE_SEPARATOR = "；"
 
     # recorded_at: OBSERVATION のイベント時刻と履歴の起点（skoba/anlage#144）。既定は保存した時刻（規則 4）
-    def initialize(template, values, recorded_at: Time.current)
+    # composer: 記録の作成者（OpenehrRails::Rm::Party）。nil なら、だれが書いたか分からない（既定の名前）
+    def initialize(template, values, recorded_at: Time.current, composer: nil)
       @template = template
       @values = values.stringify_keys
       @recorded_at = recorded_at
+      @composer = composer
     end
 
     def build
@@ -55,7 +57,7 @@ module Opt
         language: code_phrase(OpenehrRails.default_language, "ISO_639-1"),
         territory: code_phrase(OpenehrRails.default_territory, "ISO_3166-1"),
         category: category,
-        composer: OpenEHR::RM::Common::Generic::PartyIdentified.new(name: OpenehrRails.default_composer_name),
+        composer: composer,
         content: build_content
       )
     end
@@ -72,6 +74,24 @@ module Opt
     end
 
     private
+
+    # COMPOSITION.composer（skoba/anlage#376 の段 3）。ID があれば external_ref（PARTY_REF）にも入れる。
+    # ID の scheme は、職員の uid が UUID なので "uuid"
+    def composer
+      party = @composer
+      return OpenEHR::RM::Common::Generic::PartyIdentified.new(name: OpenehrRails.default_composer_name) unless party
+
+      OpenEHR::RM::Common::Generic::PartyIdentified.new(name: party.name, external_ref: party_ref(party))
+    end
+
+    def party_ref(party)
+      return nil unless party.id
+
+      OpenEHR::RM::Support::Identification::PartyRef.new(
+        namespace: party.namespace, type: "PERSON",
+        id: OpenEHR::RM::Support::Identification::GenericID.new(value: party.id, scheme: "uuid")
+      )
+    end
 
     # 全要素が空欄の entry は含めない（skoba/anlage#34）。SECTION 配下の entry は、path の
     # SECTION の並びどおりに SECTION（入れ子も可）を作って、その items に入れる（skoba/anlage#80）。

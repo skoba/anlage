@@ -25,7 +25,7 @@ module Opt
     end
 
     def call
-      rm_composition = Opt::CompositionBuilder.new(@template, @values, recorded_at: @recorded_at).build
+      rm_composition = Opt::CompositionBuilder.new(@template, @values, recorded_at: @recorded_at, composer: composer).build
       canonical_hash = JSON.parse(
         OpenEHR::Serializer::RMJSONSerializer.new(rm_composition).serialize
       )
@@ -41,6 +41,12 @@ module Opt
     end
 
     private
+
+    # 記録の作成者は、この要求の職員（skoba/anlage#376 の段 3）。版の変更者（CONTRIBUTION の committer）と同じ人で、
+    # そちらは gem が OpenehrRails::Current.committer から入れる。ログインが無ければ nil（既定の名前になる）
+    def composer
+      OpenehrRails::Rm::Party.wrap(OpenehrRails::Current.committer)
+    end
 
     # COMPOSITION の context/start_time（紹介日など。skoba/anlage#146）。新しい記録は保存した時刻
     # （docs/design/rm-attributes-without-inputs.md 2 節の規則 4）。修正（同じ uid の新しい版）は元の記録の時刻を引き継ぐ。

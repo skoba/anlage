@@ -39,6 +39,17 @@ class Composition < ApplicationRecord
     rm_head.version.contribution.time_committed if deleted?
   end
 
+  # 版ごとの変更者の氏名（skoba/anlage#376 の段 3）。RM の版の順（作成、修正…、あれば削除）。
+  # だれが書いたか分からない版（ログインなしで保存した版）は nil
+  def committer_names
+    return [] unless uid
+
+    OpenehrRails::Rm::Version.of_object(uid).order(:id).includes(:contribution).map do |version|
+      name = version.contribution&.committer_name
+      name unless name == OpenehrRails.default_composer_name
+    end
+  end
+
   def latest_version?
     versions.last == self
   end

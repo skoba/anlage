@@ -178,7 +178,8 @@ ID 基盤には、戻り先として `https://<ホスト>/auth/openid_connect/ca
 はじめてログインした人は役割なしで、何も見えない。管理者が「職員」の画面で、役割（閲覧、記録、管理）を付ける。
 最初の管理者は、利用者番号（`sub`）を `ANLAGE_OIDC_ADMIN_SUBJECTS`（カンマ区切り）で名指しする。
 操作が無いまま `ANLAGE_SESSION_TIMEOUT_MINUTES`（既定は 30）分が過ぎると、ログインし直す。
-API（`/openehr/v1`、FHIR）は、ログイン済みのブラウザのセッションだけを通す。トークンでの認証は、まだ無い
+API（`/openehr/v1`、FHIR）は、ログイン済みのブラウザのセッションだけを通す。トークンでの認証は、まだ無い。
+ログインして保存した記録には、職員が作成者と、版ごとの変更者（氏名と職員 ID）として残り、記録の画面の版の履歴に氏名が出る
 （[`docs/design/oidc-login-plan.md`](docs/design/oidc-login-plan.md)）。
 
 ## Current focus

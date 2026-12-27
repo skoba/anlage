@@ -77,6 +77,9 @@ end
 # 渡すのは template_id ごとに 1 つ、動いている版（Template.active）。同じ template_id が 2 つ active なら、
 # あとから登録したもの（患者の画面 Charts::PatientChart と同じ選び方）。gem は template_id が重なると 500
 # （OpenehrRails::Fhir::TemplateSourceError。openehr-rails 0.14.1 lib/openehr_rails/fhir/template_source.rb）
+# /openehr/v1 からの commit の変更者も、ログイン中の職員にする（skoba/anlage#376 の段 3）。engine の controller の中で動く
+OpenehrRails.resolve_committer = -> { Auth::Gate.current_staff(self)&.party }
+
 Rails.application.config.to_prepare do
   OpenehrRails::Fhir.template_source = lambda do
     Template.active.order(:id).index_by(&:template_id).values.map { |t| { template_id: t.template_id, opt: t.source_xml } }

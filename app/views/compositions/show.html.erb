@@ -53,11 +53,14 @@
 </section>
 
 <h2 id="version_history">版の履歴</h2>
+<% committers = @composition.committer_names %>
 <ol class="versions">
   <% versions.each.with_index(1) do |version, number| %>
     <li>
       <%# skoba/anlage#374: 原本の行は、最初が作成、あとは修正（commit 1 回につき行 1 つ） %>
-      <% label = "版 #{number}（#{version.created_at}、#{number == 1 ? '作成' : '修正'}）" %>
+      <%# skoba/anlage#376: 変更者の氏名は、ログインして保存した版にだけ出る %>
+      <% committer = committers[number - 1] %>
+      <% label = "版 #{number}（#{[ version.created_at, number == 1 ? '作成' : '修正', committer ].compact.join('、')}）" %>
       <% if version == @composition %>
         <%= label %>（この版）
       <% else %>
@@ -67,7 +70,7 @@
   <% end %>
   <%# 削除の版は RM の側だけにある（中身は前の版と同じなので、リンクは無い） %>
   <% if (deleted_at = @composition.deleted_at) %>
-    <li>版 <%= versions.size + 1 %>（<%= deleted_at %>、削除）</li>
+    <li>版 <%= versions.size + 1 %>（<%= [ deleted_at, "削除", committers[versions.size] ].compact.join("、") %>）</li>
   <% end %>
 </ol>
 

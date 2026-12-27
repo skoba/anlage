@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
   create_table "compositions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.json "rm_composition", null: false
@@ -90,6 +90,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
     t.datetime "time_committed", null: false
     t.string "uid", null: false
     t.datetime "updated_at", null: false
+    t.string "committer_id"
+    t.string "committer_namespace"
+    t.index ["committer_namespace", "committer_id"], name: "index_openehr_rm_contributions_on_committer"
     t.index ["ehr_id"], name: "index_openehr_rm_contributions_on_ehr_id"
   end
 
