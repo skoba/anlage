@@ -1,0 +1,29 @@
+<% content_for :title, "職員" %>
+<h1>職員</h1>
+<p>ログインは施設の ID 基盤で行います。ここでは、Anlage の中の役割だけを付けます。はじめてログインした人は「役割なし」で、何も見えません。</p>
+<% if @error %><p class="error" role="alert"><%= @error %></p><% end %>
+<table id="staff_members">
+  <thead>
+    <tr><th>氏名</th><th>役割</th><th>有効</th><th>最後のログイン</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+    <% @staff_members.each do |staff| %>
+      <tr>
+        <td><%= staff.display_name %></td>
+        <td><%= staff.role_name %></td>
+        <td><%= staff.active? ? "有効" : "無効" %></td>
+        <td><%= staff.last_signed_in_at ? l(staff.last_signed_in_at, format: :short) : "—" %></td>
+        <td>
+          <%= form_with model: staff, url: staff_member_path(staff), method: :patch do |form| %>
+            <%= form.label :role, "役割", for: "staff_role_#{staff.id}" %>
+            <%= form.select :role, [ [ "役割なし", "" ] ] + Auth::Policy::ROLE_NAMES.map { |role, name| [ name, role ] },
+                            { selected: staff.role.to_s }, id: "staff_role_#{staff.id}" %>
+            <%= form.label :active, "有効", for: "staff_active_#{staff.id}" %>
+            <%= form.check_box :active, id: "staff_active_#{staff.id}" %>
+            <%= form.submit "更新" %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

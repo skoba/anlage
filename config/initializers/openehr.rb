@@ -58,14 +58,28 @@ OpenehrRails.default_territory = "JP"
 # skoba/anlage#174: 任意の Basic 認証（lib/middleware/optional_basic_auth.rb、#163）を与えたときは、アプリの入口で認証済み。
 # engine（AQL 照会・FHIR・openEHR REST）の production の既定の拒否を開ける。与えなければ gem の既定のまま
 # （development／test は開く、production は 403）
-OpenehrRails.authenticate_with = OptionalBasicAuth.engine_hook(
+basic_auth_hook = OptionalBasicAuth.engine_hook(
   username: ENV["ANLAGE_BASIC_AUTH_USERNAME"], password: ENV["ANLAGE_BASIC_AUTH_PASSWORD"]
 )
+# OIDC の設定があるとき（skoba/anlage#376）は、engine の画面と API にも、anlage の画面と同じ確かめ（ログインと役割）をかける。
+# 設定は起動のあとで差し替わることがある（spec）ので、hook の中で見る
+OpenehrRails.authenticate_with = lambda do
+  if Auth.config.enabled?
+    Auth::Gate.enforce(self)
+  elsif basic_auth_hook
+    instance_exec(&basic_auth_hook)
+  elsif !OpenehrRails.unauthenticated_access_allowed?
+    deny_openehr_access
+  end
+end
 
 # R-20261127-30・R-20261128-1: FHIR の facade（/openehr/fhir）が、anlage が実行時に登録したテンプレートの記録を読む。
 # 渡すのは template_id ごとに 1 つ、動いている版（Template.active）。同じ template_id が 2 つ active なら、
 # あとから登録したもの（患者の画面 Charts::PatientChart と同じ選び方）。gem は template_id が重なると 500
 # （OpenehrRails::Fhir::TemplateSourceError。openehr-rails 0.14.1 lib/openehr_rails/fhir/template_source.rb）
+# /openehr/v1 からの commit の変更者も、ログイン中の職員にする（skoba/anlage#376 の段 3）。engine の controller の中で動く
+OpenehrRails.resolve_committer = -> { Auth::Gate.current_staff(self)&.party }
+
 Rails.application.config.to_prepare do
   OpenehrRails::Fhir.template_source = lambda do
     Template.active.order(:id).index_by(&:template_id).values.map { |t| { template_id: t.template_id, opt: t.source_xml } }

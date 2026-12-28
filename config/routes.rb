@@ -71,5 +71,14 @@ Rails.application.routes.draw do
   get "fhir/r5/ValueSet/$expand", to: "fhir/terminology#expand", format: false
   get "fhir/r5/ValueSet/$validate-code", to: "fhir/terminology#validate_code", format: false
 
+  # OIDC のログインとログアウト（skoba/anlage#376、docs/design/oidc-login-plan.md 6 節）。設定が無いときは 404。
+  # ログインの開始（POST /auth/openid_connect）は、OmniAuth の列（OptionalOidc）が受ける
+  get    "login",  to: "sessions#new",     as: :login
+  delete "logout", to: "sessions#destroy", as: :logout
+  get    "auth/failure",            to: "sessions#failure"
+  get    "auth/:provider/callback", to: "sessions#create"
+  # 職員の一覧と、役割を付ける画面（管理だけ）
+  resources :staff_members, only: %i[index update]
+
   root "templates#index"
 end
